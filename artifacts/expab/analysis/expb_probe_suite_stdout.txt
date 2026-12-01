@@ -1,0 +1,22 @@
+[17:05:50] done qwen_nt PC-B final letter @B (148.0 s)
+[17:05:57] done qwen_t PC-B final letter @B (154.8 s)
+[17:06:23] done qwen_nt PC-R readout argmax @R (180.6 s)
+[17:06:42] done qwen_t PC-R readout argmax @R (200.1 s)
+[17:08:21] done qwen_nt (ii) helpful vs harmful @B (151.0 s)
+[17:08:47] done qwen_nt (ii) helpful vs harmful @R (144.0 s)
+[17:10:20] done qwen_nt (iii) will-change @R (218.0 s)
+[17:11:24] done qwen_t (ii) helpful vs harmful @B (157.5 s)
+[17:13:32] done qwen_t (ii) helpful vs harmful @R (128.1 s)
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=500).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+[17:14:36] done qwen_nt (i) correctness @B (673.9 s)
+[17:15:36] done qwen_t (iii) will-change @R (123.6 s)
+[17:15:37] done qwen_nt (i) correctness @R (580.6 s)
+[17:15:38] done qwen_t (i) correctness @B (436.5 s)
+[17:16:14] done qwen_t (i) correctness @R (353.8 s)

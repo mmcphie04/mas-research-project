@@ -195,3 +195,6 @@ down (~09:50); the runtime job was unaffected, but nothing would have stopped an
 | time | event |
 |---|---|
 | 16:02 | plan, code and session committed (`73e2cc8`); launch script started: A100 request with backoff, setup, staging (Qwen-thinking bank, original + extension), launch, supervisor |
+| 16:03–16:55 | five A100 requests refused (Service Unavailable); a CPU-only test session at 17:06 was created and stopped normally (sign-in fine; no A100 capacity). colab CLI upgraded by the user 0.7.4 → 0.8.0 |
+| 17:16 | A100 session `lq10` granted (first request with CLI 0.8.0), but the launch script then failed with a syntax error: I had edited the script file while this run was still in its retry loop (bash reads scripts as it runs). The runtime was left active with no job and no supervisor |
+| ~17:20 | resumed from the existing session with a separate copy of the script (`launch_chain_v2.sh`, SKIP_NEW): upload, setup, vLLM environment, staging, launch, supervisor; stop line unchanged at 34.90. Idle minutes on `lq10` count against the follow-up's cap |
