@@ -58,3 +58,37 @@ def test_probe_pipeline_runs(tmp_path):
     hh = pr2["qwen_t helpful_vs_harmful"]
     assert "not computable as committed" in hh["position_notes"]["R"]
     assert all(k.startswith("posB") for k in hh["dev_within_question_auroc"])
+
+
+def test_probe_suite_mechanics(tmp_path):
+    G, H, S = _load("gen_run"), _load("hf_readouts"), _load("expb_probe_suite")
+    base = ["--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--limit", "120", "--chunk", "40"]
+    assert G.main(["--task", "bank", "--mode", "qwen_t", "--split", "heldout", *base]) == 0
+    assert G.main(["--task", "b", "--mode", "qwen_t", "--arms", "debate", "alone", "--split", "heldout", "--n-panels", "40",
+                   "--tag", "full", *base]) == 0
+    assert H.main(["--task", "b", "--out-root", str(tmp_path), "--job", "x", "--fake", "--parts",
+                   "b_qwen_t_debate__heldout_full", "b_qwen_t_alone__heldout_full"]) == 0
+    only = ["qwen_t (i) correctness @R", "qwen_t PC-R readout argmax @R", "qwen_nt (i) correctness @B"]
+    assert S.main(["--root", str(tmp_path), "--job", "x", "--out", str(tmp_path / "o"), "--workers", "1", "--only", *only]) == 0
+    r = json.loads((tmp_path / "o" / "expb_probe_suite.json").read_text())
+    assert r["label"].startswith("EXPLORATORY") and list(r["results"]) == [n for n in ["qwen_t PC-R readout argmax @R",
+                                                                                         "qwen_nt (i) correctness @B",
+                                                                                         "qwen_t (i) correctness @R"] if n in only]
+    assert "note" in r["results"]["qwen_nt (i) correctness @B"]  # no non-thinking rows in this stub
+    t = r["results"]["qwen_t (i) correctness @R"]
+    if "note" not in t:
+        assert set(S.METHODS) <= set(t) and "within_question_auroc" in t["readout_baseline"]
+        for m in S.METHODS:
+            if "note" not in t[m]:
+                assert {"within_question_auroc", "minus_readout", "combined_with_readout"} <= set(t[m])
+                assert all(c["layer"] in (14, 22, 31) for c in t[m]["chosen_per_fold"])
+    pc = r["results"]["qwen_t PC-R readout argmax @R"]
+    assert "note" in pc or 0 <= pc["accuracy"]["mean"] <= 1
+
+
+def test_paired_within_question_difference_by_hand():
+    S = _load("expb_probe_suite")
+    y, g = [1, 0, 1, 0], ["a", "a", "b", "b"]
+    assert S.wq([0.9, 0.1, 0.2, 0.3], y, g) == 0.5
+    d = S.wq_boot([0.9, 0.1, 0.8, 0.3], y, g, base=[0.9, 0.1, 0.2, 0.3])
+    assert d["mean"] == 0.5 and d["questions"] == 2
