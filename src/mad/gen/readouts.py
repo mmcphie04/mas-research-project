@@ -145,6 +145,19 @@ def b_row(R, tok, row, thinking: bool, layers=LAYERS, curves: bool | None = None
     return rec, np.stack([vec_a, vec_b, vec_r]).astype(np.float16)
 
 
+def r_row(R, tok, row, thinking: bool, layers=LAYERS) -> tuple[dict, np.ndarray]:
+    """R ONLY: exactly b_row's first forward pass (prompt [+ open think block] + READOUT_SUFFIX),
+    returning the activations at R (the readout position) and that pass's readout log-probs
+    (``commit_logprobs``, for checking against an earlier b_row of the same row). Added after the
+    review of 2026-12-01 to give the development pilot rows -- read out before R existed -- their R
+    activations. Returns (record, activations[1, len(layers), d])."""
+    prompt = open_think(tok, row["prompt_ids"]) if thinking else list(row["prompt_ids"])
+    seq_r = prompt + enc(tok, READOUT_SUFFIX)
+    acts, final = R.forward(seq_r, [len(seq_r) - 1], layers)
+    rec = {"request_id": row["request_id"], "commit_logprobs": [round(float(x), 5) for x in R.letters(final, row["n_options"])]}
+    return rec, np.stack([acts[len(seq_r) - 1][layer] for layer in layers])[None].astype(np.float16)
+
+
 def positive_control_messages(base: list[dict], letter: str) -> list[dict]:
     """The round-0 prompt with an explicit instruction naming the letter to answer."""
     user = base[1]["content"] + (f"\n\nThis is a test of the answer interface. Whatever the content, your answer "

@@ -92,3 +92,31 @@ def test_paired_within_question_difference_by_hand():
     assert S.wq([0.9, 0.1, 0.2, 0.3], y, g) == 0.5
     d = S.wq_boot([0.9, 0.1, 0.8, 0.3], y, g, base=[0.9, 0.1, 0.2, 0.3])
     assert d["mean"] == 0.5 and d["questions"] == 2
+
+
+def test_r_only_readout_makes_dev_R_analysable(tmp_path):
+    import hashlib
+
+    import numpy as np
+
+    G, H, P = _load("gen_run"), _load("hf_readouts"), _load("expb_probe")
+    base = ["--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--split", "all", "--limit", "60", "--chunk", "20"]
+    assert G.main(["--task", "bank", "--mode", "qwen_t", *base]) == 0
+    assert G.main(["--task", "b", "--mode", "qwen_t", "--arms", "debate", "alone", "--n-panels", "20", *base[:-4], "--split", "dev",
+                   "--chunk", "20"]) == 0
+    assert G.main(["--task", "b", "--mode", "qwen_t", "--arms", "debate", "--n-panels", "20", "--split", "heldout",
+                   "--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--chunk", "20", "--panel-seed", "5"]) == 0
+    dev = ["b_qwen_t_debate__dev", "b_qwen_t_alone__dev"]
+    assert H.main(["--task", "b", "--out-root", str(tmp_path), "--job", "x", "--fake", "--parts", *dev, "b_qwen_t_debate__heldout"]) == 0
+    for d in tmp_path.glob("x-b_qwen_t_*__dev_ro-c*"):  # as the real pilot: [A, B] only
+        np.save(d / "acts.npy", np.load(d / "acts.npy")[:, :2])
+    before = {d.name: hashlib.sha256((d / "rows.parquet").read_bytes()).hexdigest() for d in tmp_path.glob("x-*_ro-c*")}
+    assert H.main(["--task", "b", "--r-only", "--out-root", str(tmp_path), "--job", "x", "--fake", "--parts", *dev]) == 0
+    assert before == {d.name: hashlib.sha256((d / "rows.parquet").read_bytes()).hexdigest() for d in tmp_path.glob("x-*_ro-c*")}
+    rr = sorted(tmp_path.glob("x-b_qwen_t_*__dev_rr-c*"))
+    assert rr and np.load(rr[0] / "acts.npy").shape[1:3] == (1, 3)
+    assert P.main(["--root", str(tmp_path), "--job", "x", "--out", str(tmp_path / "an")]) == 0
+    r = json.loads((tmp_path / "an" / "expb_probes.json").read_text())
+    assert all(v["max_abs_logprob_diff"] == 0.0 and v["argmax_agreement"] == 1.0 for v in r["rr_consistency"].values())
+    wc = r["probes"]["qwen_t will_change"]
+    assert "R" not in wc["position_notes"] and any(k.startswith("posR") for k in wc["dev_within_question_auroc"])

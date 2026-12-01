@@ -115,14 +115,19 @@ class Acts:
     """Activations of every B readout chunk, memory-mapped; one (position, layer) slice at a time.
     Pilot chunks hold [A, B]; launch-5 chunks hold [A, B, R]. A missing position reads as NaN."""
 
-    def __init__(self, files: list[tuple[Path, int]]):
-        self.files = files
+    def __init__(self, files: list[tuple]):
+        self.files = files  # (acts.npy, rows[, R-only acts.npy from the chunk's _rr readout])
 
     def slice(self, pos: int, li: int) -> np.ndarray:
         out = []
-        for f, n in self.files:
+        for f, n, *rr in self.files:
             a = np.load(f, mmap_mode="r")
-            out.append(np.asarray(a[:, pos, li, :], np.float32) if a.shape[1] > pos else np.full((n, a.shape[-1]), np.nan, np.float32))
+            if a.shape[1] > pos:
+                out.append(np.asarray(a[:, pos, li, :], np.float32))
+            elif pos == 2 and rr and rr[0] is not None:  # R supplied by the R-only readout (development pilot)
+                out.append(np.asarray(np.load(rr[0], mmap_mode="r")[:, 0, li, :], np.float32))
+            else:
+                out.append(np.full((n, a.shape[-1]), np.nan, np.float32))
         return np.concatenate(out)
 
 
@@ -133,10 +138,33 @@ def load_b(root: Path, job: str) -> tuple[pd.DataFrame, Acts]:
         gen = A.read_rows(root, job, part[:-3])[["request_id", "answer", "parsed", "meta_before", "meta_gold", "meta_arm", "question_id", "mode"]]
         for d in sorted(root.glob(f"{job}-{part}-c*")):
             if d.is_dir() and is_complete(d) and (d / "acts.npy").exists():
-                r = pd.read_parquet(d / "rows.parquet")[["request_id"]].merge(gen, on="request_id", how="left")
+                ids = pd.read_parquet(d / "rows.parquet")[["request_id"]]
+                r = ids.merge(gen, on="request_id", how="left")
                 rows.append(r.assign(_part=part))
-                files.append((d / "acts.npy", len(r)))
+                rr = A.chunk_dir(root, job, part[:-3] + "_rr", int(d.name.rsplit("-c", 1)[1]))
+                rr_acts = None
+                if is_complete(rr) and (rr / "acts.npy").exists():
+                    if pd.read_parquet(rr / "rows.parquet").request_id.tolist() != ids.request_id.tolist():
+                        raise SystemExit(f"{rr.name}: rows do not match {d.name} row by row")
+                    rr_acts = rr / "acts.npy"
+                files.append((d / "acts.npy", len(r), rr_acts))
     return (pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()), Acts(files)
+
+
+def rr_consistency(root: Path, job: str) -> dict:
+    """The R-only readout repeats b_row's first forward pass: its readout log-probs must match the
+    stored ``commit_logprobs`` of the same rows (max absolute difference per part)."""
+    out = {}
+    calls = A.read_calls(root, job)
+    for part in sorted(p for p in set(calls.part) if p.startswith("b_") and p.endswith("_rr")):
+        a = A.read_rows(root, job, part)[["request_id", "commit_logprobs"]]
+        b = A.read_rows(root, job, part[:-3] + "_ro")[["request_id", "commit_logprobs"]]
+        m = a.merge(b, on="request_id", suffixes=("_rr", "_ro"))
+        diff = [float(np.max(np.abs(np.asarray(x) - np.asarray(y)))) for x, y in zip(m.commit_logprobs_rr, m.commit_logprobs_ro, strict=True)]
+        argmax = float(np.mean([int(np.argmax(x)) == int(np.argmax(y)) for x, y in zip(m.commit_logprobs_rr, m.commit_logprobs_ro, strict=True)]))
+        out[part] = {"rows": len(m), "max_abs_logprob_diff": max(diff) if diff else None,
+                     "median_max_abs_diff": float(np.median(diff)) if diff else None, "argmax_agreement": argmax}
+    return out
 
 
 def probes(root, job, assign) -> dict:
@@ -222,6 +250,7 @@ def main(argv=None) -> int:
     r = {"label": "EXPLORATORY",
          "positive_control": {"decision_rerun200": positive_control(Path(a.root), a.job, "__rerun200"),
                               "original_50": positive_control(Path(a.root), a.job)},
+         "rr_consistency": rr_consistency(Path(a.root), a.job),
          "probes": probes(Path(a.root), a.job, assign)}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

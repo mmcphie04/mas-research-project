@@ -88,6 +88,9 @@ def main(argv=None) -> int:
     ap.add_argument("--plan", default=str(ROOT / "artifacts/expab/plan"))
     ap.add_argument("--fake", action="store_true")
     ap.add_argument("--tag", default=None, help="posctl: part-name suffix (a rerun never overwrites an earlier one)")
+    ap.add_argument("--r-only", action="store_true",
+                    help="b: only the readout-position (R) forward pass (readouts.r_row), written to <part>_rr -- "
+                         "never over the part's existing _ro readouts")
     a = ap.parse_args(argv)
     out = Path(a.out_root)
     if a.fake:
@@ -119,12 +122,15 @@ def main(argv=None) -> int:
                       {"layers": list(RO.LAYERS), "model_commit": commit}, arrays={"acts": np.stack(acts)})
         return 0
     parts = a.parts or {"judge": ["judge_traces"], "own": ["judge_own"]}.get(a.task)
+    if a.r_only and a.task != "b":
+        raise SystemExit("--r-only is for --task b")
+    suffix = "_rr" if a.r_only else "_ro"
     for part in parts:
         dirs = chunk_dirs(out, a.job, part)
         n_total = len(dirs)
         for i, d in enumerate(dirs):
             idx = int(d.name.rsplit("-c", 1)[1])
-            if is_complete(A.chunk_dir(out, a.job, f"{part}_ro", idx)):
+            if is_complete(A.chunk_dir(out, a.job, f"{part}{suffix}", idx)):
                 continue
             rows = pd.read_parquet(d / "rows.parquet").to_dict("records")
             t0 = time.time()
@@ -136,20 +142,25 @@ def main(argv=None) -> int:
                     recs.append(RO.judge(R, tok, r, J.JUDGE_PREFILL))
                 elif a.task == "own":
                     recs.append(RO.letters_after_answer(R, tok, r))
+                elif a.r_only:
+                    rec, act = RO.r_row(R, tok, r, thinking=r["mode"] == "qwen_t")
+                    recs.append(rec)
+                    acts.append(act)
                 else:
                     rec, act = RO.b_row(R, tok, r, thinking=r["mode"] == "qwen_t")
                     recs.append(rec)
                     acts.append(act)
             calls = [{"seconds": round(time.time() - t0, 2), "requests": len(recs),
                       "readout_tokens": int(sum(x.get("readout_tokens", 0) for x in recs))}]
-            A.write_chunk(out, a.job, f"{part}_ro", idx, recs, calls,
-                          {"source_chunk": d.name, "layers": list(RO.LAYERS), "model_commit": commit, "task": a.task},
+            A.write_chunk(out, a.job, f"{part}{suffix}", idx, recs, calls,
+                          {"source_chunk": d.name, "layers": list(RO.LAYERS), "model_commit": commit, "task": a.task,
+                           "positions": ["R"] if a.r_only else ["A", "B", "R"]},
                           arrays={"acts": np.stack(acts)} if acts else None)
-            A.write_status(out, a.job, {"part": f"{part}_ro", "chunks_done": i + 1, "chunks_total": n_total,
+            A.write_status(out, a.job, {"part": f"{part}{suffix}", "chunks_done": i + 1, "chunks_total": n_total,
                                         "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
-            print(f"[{time.strftime('%H:%M:%S')}] {part}_ro {chunk_tag(idx)}: {len(recs)} in {calls[0]['seconds']}s", flush=True)
+            print(f"[{time.strftime('%H:%M:%S')}] {part}{suffix} {chunk_tag(idx)}: {len(recs)} in {calls[0]['seconds']}s", flush=True)
         rec = json.loads((out / f"{a.job}-job.json").read_text())
-        rec["parts"][f"{part}_ro"] = rec["parts"].get(part, n_total)
+        rec["parts"][f"{part}{suffix}"] = rec["parts"].get(part, n_total)
         A.write_job(out, a.job, rec)
     return 0
 

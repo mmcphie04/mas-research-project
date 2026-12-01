@@ -1,0 +1,16 @@
+{
+ "note": "R-only readouts on the development pilot rows (exploratory support, requested 2026-12-01): readouts.r_row -- exactly b_row's first forward pass -- written to <part>_rr, never over the committed _ro readouts. Lets the committed R probe (layer chosen on development, evaluated once on held-out) run as written. HF only (no vLLM). ~1,200 rows.",
+ "steps": [
+  {
+   "name": "dev_r_readouts",
+   "env": "hf",
+   "script": "multi_step.py",
+   "args": [
+    "--module",
+    "hf_readouts",
+    "--steps",
+    "[[\"--task\", \"b\", \"--r-only\", \"--parts\", \"b_qwen_nt_debate__dev_pilot\", \"b_qwen_nt_alone__dev_pilot\", \"b_qwen_t_debate__dev_pilot\", \"b_qwen_t_alone__dev_pilot\"]]"
+   ]
+  }
+ ]
+}

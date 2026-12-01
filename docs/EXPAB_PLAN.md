@@ -763,3 +763,32 @@ same `expa_analysis.analyze` as the committed analysis:
   automatic runtime stop, laptop awake).
 
 **Then:** the arm is added to the frontier figure (figure A3), marked as the follow-up.
+
+## Development R readouts (prepared 2026-12-01; launch pending approval)
+
+**Purpose.** Let the committed R probe run as written: the layer is chosen on development, then
+evaluated once on held-out. The development pilot rows were read out before R existed.
+
+**What it computes.** `readouts.r_row` performs exactly `b_row`'s first forward pass: the prompt
+(plus an open think block in thinking mode) followed by the readout suffix. It returns the
+activations at R and that pass's readout log-probs.
+
+- Run as `hf_readouts.py --task b --r-only` on the ~1,200 rows of the 4 pilot parts.
+- Output goes to new `<part>_rr` parts, never over the committed `_ro` readouts.
+- `expb_probe.py` splices R into the development rows, checked row by row by `request_id`.
+
+**Check.** `rr_consistency`: the recomputed readout log-probs must match the stored
+`commit_logprobs` of the same rows. Reported are the maximum absolute difference and the argmax
+agreement. This shows whether the R activations come from the same computation as the A/B
+readouts.
+
+**Launch** (`artifacts/expab/ops/launch_dev_r_session.json`).
+
+- HF only, with no vLLM setup.
+- Staging: the 16 pilot generation chunks.
+- Estimate: about 12 minutes on an A100, **~1.4 units**. That is about 2–3 min of forward passes
+  (pilot measured ~0.11 s per forward), plus setup, model load and wind-down.
+- Proposed cap: 3 units.
+- **Labelled exploratory support; nothing pre-registered depends on it.**
+
+**Then:** rerun `expb_probe.py` (the committed design), with R now available on development.
