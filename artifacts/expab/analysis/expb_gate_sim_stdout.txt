@@ -1,0 +1,10 @@
+[17:46:37] {"mode": "qwen_nt", "fold": 0, "layer": 14, "C": 0.001, "probe_threshold": -1.0014729499816895, "confidence_threshold": 90.0, "train_debate_changed": 543}
+[17:47:31] {"mode": "qwen_nt", "fold": 1, "layer": 31, "C": 0.1, "probe_threshold": -5.686091899871826, "confidence_threshold": 90.0, "train_debate_changed": 541}
+[17:48:14] {"mode": "qwen_nt", "fold": 2, "layer": 31, "C": 0.01, "probe_threshold": -4.4032392501831055, "confidence_threshold": 90.0, "train_debate_changed": 539}
+[17:49:05] {"mode": "qwen_nt", "fold": 3, "layer": 14, "C": 0.001, "probe_threshold": -2.4678826332092285, "confidence_threshold": 90.0, "train_debate_changed": 550}
+[17:49:48] {"mode": "qwen_nt", "fold": 4, "layer": 22, "C": 0.001, "probe_threshold": -Infinity, "confidence_threshold": 90.0, "train_debate_changed": 539}
+[17:50:41] {"mode": "qwen_t", "fold": 0, "layer": 31, "C": 0.1, "probe_threshold": -3.7676143646240234, "confidence_threshold": 65.0, "train_debate_changed": 470}
+[17:51:04] {"mode": "qwen_t", "fold": 1, "layer": 31, "C": 0.001, "probe_threshold": -1.3681682348251343, "confidence_threshold": -Infinity, "train_debate_changed": 489}
+[17:51:52] {"mode": "qwen_t", "fold": 2, "layer": 31, "C": 0.1, "probe_threshold": -4.8856282234191895, "confidence_threshold": 65.0, "train_debate_changed": 486}
+[17:52:22] {"mode": "qwen_t", "fold": 3, "layer": 22, "C": 0.01, "probe_threshold": -1.3530828952789307, "confidence_threshold": -Infinity, "train_debate_changed": 472}
+[17:52:42] {"mode": "qwen_t", "fold": 4, "layer": 22, "C": 0.001, "probe_threshold": -Infinity, "confidence_threshold": -Infinity, "train_debate_changed": 479}
