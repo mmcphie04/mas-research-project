@@ -76,10 +76,11 @@ PC_MAX = 3000
 def load(root: Path, job: str, assign: dict) -> tuple[pd.DataFrame, Acts]:
     calls = A.read_calls(root, job)
     parts = sorted(p for p in set(calls.part) if p.startswith("b_") and p.endswith("_ro") and "__heldout_" in p)
-    cols = ["request_id", "question_id", "mode", "n_options", "answer", "parsed", "meta_arm", "meta_before", "meta_gold"]
+    cols = ["request_id", "question_id", "mode", "n_options", "answer", "parsed", "meta_arm", "meta_before", "meta_gold",
+            "thinking_tokens", "answer_tokens", "confidence", "meta_triple", "_part"]
     rows, files = [], []
     for part in parts:
-        gen = A.read_rows(root, job, part[:-3])[cols]
+        gen = A.read_rows(root, job, part[:-3]).assign(_part=part[:-3])[cols]
         for d in sorted(root.glob(f"{job}-{part}-c*")):
             if d.is_dir() and is_complete(d) and (d / "acts.npy").exists():
                 ro = pd.read_parquet(d / "rows.parquet")[["request_id", "commit_logprobs", "commit_closed_logprobs"]]
@@ -237,11 +238,14 @@ def _inner_split(g, seed):
     return next(GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=seed).split(np.zeros(len(g)), groups=g))
 
 
-def run_target(spec: dict, X_by_layer: dict, d: pd.DataFrame, y: np.ndarray, g: np.ndarray) -> dict:
+def run_target(spec: dict, X_by_layer: dict, d: pd.DataFrame, y: np.ndarray, g: np.ndarray,
+               base_features: np.ndarray | None = None, base_name: str = "readout") -> dict:
+    """``base_features`` replaces the readout baseline's features (default: readout_features);
+    ``base_name`` names it in the output keys."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import GroupKFold
 
-    R = readout_features(d, spec["with_final"])
+    R = readout_features(d, spec["with_final"]) if base_features is None else base_features
     oof = {m: np.full(len(y), np.nan) for m in METHODS}
     comb = {m: np.full(len(y), np.nan) for m in METHODS}
     base = np.full(len(y), np.nan)
@@ -272,16 +276,16 @@ def run_target(spec: dict, X_by_layer: dict, d: pd.DataFrame, y: np.ndarray, g: 
             cclf = LogisticRegression(C=1.0, max_iter=1000).fit((F - fmu) / fsd, y[iva])
             comb[m][te] = cclf.decision_function((np.c_[R[te], oof[m][te]] - fmu) / fsd)
     res = {"rows": len(y), "positives": int(y.sum()), "questions": int(len(np.unique(g))),
-           "readout_baseline": {"within_question_auroc": wq_boot(base, y, g), "ordinary_auroc": auroc(base, y)}}
+           f"{base_name}_baseline": {"within_question_auroc": wq_boot(base, y, g), "ordinary_auroc": auroc(base, y)}}
     for m in METHODS:
         ok = ~np.isnan(oof[m])
         if not ok.all():
             res[m] = {"note": "not fit in every fold"}
             continue
         res[m] = {"within_question_auroc": wq_boot(oof[m], y, g), "ordinary_auroc": auroc(oof[m], y),
-                  "minus_readout": wq_boot(oof[m], y, g, base=base),
-                  "combined_with_readout": {"within_question_auroc": wq_boot(comb[m], y, g), "ordinary_auroc": auroc(comb[m], y),
-                                            "minus_readout": wq_boot(comb[m], y, g, base=base)},
+                  f"minus_{base_name}": wq_boot(oof[m], y, g, base=base),
+                  f"combined_with_{base_name}": {"within_question_auroc": wq_boot(comb[m], y, g), "ordinary_auroc": auroc(comb[m], y),
+                                                 f"minus_{base_name}": wq_boot(comb[m], y, g, base=base)},
                   "chosen_per_fold": chosen[m]}
     return res
 

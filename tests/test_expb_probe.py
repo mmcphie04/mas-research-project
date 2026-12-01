@@ -120,3 +120,42 @@ def test_r_only_readout_makes_dev_R_analysable(tmp_path):
     assert all(v["max_abs_logprob_diff"] == 0.0 and v["argmax_agreement"] == 1.0 for v in r["rr_consistency"].values())
     wc = r["probes"]["qwen_t will_change"]
     assert "R" not in wc["position_notes"] and any(k.startswith("posR") for k in wc["dev_within_question_auroc"])
+
+
+def _b_stub(tmp_path, panels=40):
+    G, H = _load("gen_run"), _load("hf_readouts")
+    base = ["--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--limit", "160", "--chunk", "40"]
+    assert G.main(["--task", "bank", "--mode", "qwen_t", "--split", "heldout", *base]) == 0
+    assert G.main(["--task", "b", "--mode", "qwen_t", "--arms", "debate", "alone", "--split", "heldout", "--n-panels", str(panels),
+                   "--tag", "full", *base]) == 0
+    assert H.main(["--task", "b", "--out-root", str(tmp_path), "--job", "x", "--fake", "--parts",
+                   "b_qwen_t_debate__heldout_full", "b_qwen_t_alone__heldout_full"]) == 0
+
+
+def test_fair_baseline_mechanics(tmp_path):
+    F = _load("expb_probe_b_fair")
+    _b_stub(tmp_path)
+    assert F.main(["--root", str(tmp_path), "--job", "x", "--out", str(tmp_path / "o"), "--workers", "1"]) == 0
+    r = json.loads((tmp_path / "o" / "expb_probe_b_fair.json").read_text())
+    assert set(r["results"]) == {"qwen_nt (i) correctness @B", "qwen_nt (ii) helpful vs harmful @B",
+                                 "qwen_t (i) correctness @B", "qwen_t (ii) helpful vs harmful @B"}
+    t = r["results"]["qwen_t (i) correctness @B"]
+    if "note" not in t:
+        assert "output_baseline" in t and "readout_baseline" not in t
+        assert all({"minus_output", "combined_with_output"} <= set(t[m]) for m in ("logistic", "diffmeans", "pca64", "contrast")
+                   if "note" not in t[m])
+
+
+def test_gate_simulation_mechanics(tmp_path):
+    import numpy as np
+
+    G = _load("expb_gate_sim")
+    _b_stub(tmp_path)
+    assert G.best_threshold(np.array([0.1, 0.9]), np.array([False, True]), np.array([True, False])) == 0.9
+    assert G.best_threshold(np.array([0.1, 0.9]), np.array([True, True]), np.array([False, False])) == -np.inf
+    assert G.main(["--root", str(tmp_path), "--job", "x", "--out", str(tmp_path / "o"), "--modes", "qwen_t"]) == 0
+    r = json.loads((tmp_path / "o" / "expb_gate_sim.json").read_text())["results"]["qwen_t"]
+    pa = r["panel_accuracy"]
+    assert set(pa) == {"accept_all", "reject_all", "confidence_gate", "probe_gate", "ceiling"} and r["panels"] == 40
+    assert pa["ceiling"]["mean"] >= max(pa["accept_all"]["mean"], pa["reject_all"]["mean"]) - 1e-12
+    assert abs(r["paired"]["probe_gate - accept_all"]["mean"] - (pa["probe_gate"]["mean"] - pa["accept_all"]["mean"])) < 1e-12
