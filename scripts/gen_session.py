@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -50,6 +51,19 @@ class Sampler(threading.Thread):
             time.sleep(self.every)
 
 
+ERR = re.compile(r"error|exception|traceback|out of memory|oom|cuda|failed|raise |killed", re.IGNORECASE)
+
+
+def gpu_info() -> list[str]:
+    """GPU name, total memory and driver at session start (nvidia-smi), for the record."""
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+                           capture_output=True, text=True, timeout=30)
+        return [x.strip() for x in r.stdout.splitlines() if x.strip()]
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
@@ -61,7 +75,7 @@ def main(argv=None) -> int:
     out = Path(a.out_root)
     out.mkdir(parents=True, exist_ok=True)
     pythons = {"vllm": a.python_vllm, "hf": sys.executable}
-    record = {"plan": plan, "steps": []}
+    record = {"plan": plan, "steps": [], "gpu": gpu_info()}
     for step in plan["steps"]:
         cmd = [pythons[step["env"]], str(ROOT / "scripts" / step["script"]), *step["args"],
                "--out-root", str(out), "--job", a.job]
@@ -79,7 +93,9 @@ def main(argv=None) -> int:
         record["steps"].append({"name": step["name"], "env": step["env"], "exit": rc, "seconds": round(time.time() - t0, 1),
                                 "peak_gpu_mb": s.peak, "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                                 "vllm_memory_lines": [x[-300:] for x in lines if "KV cache" in x or "Maximum concurrency" in x][:6],
-                                "log_tail": [x[-300:] for x in lines[-15:]]})
+                                "log_tail": [x[-300:] for x in lines[-15:]],
+                                # a failed step keeps every error-like line (the root cause usually precedes the tail)
+                                "error_lines": [x[-400:] for x in lines if rc != 0 and ERR.search(x)][:80]})
         tmp = out / f"{a.job}-session-summary.json.tmp"  # "-summary.json": a small file the backup syncs
         tmp.write_text(json.dumps(record, indent=1))
         tmp.replace(out / f"{a.job}-session-summary.json")
