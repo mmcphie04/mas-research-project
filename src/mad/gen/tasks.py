@@ -111,6 +111,12 @@ ARMS = {
     "A2_10": ("qwen_t", [("qwen_nt", 10)]),
     "A3": ("qwen_t", [("gemma", 5), ("qwen_nt", 5)]),
 }
+# Pre-registered FOLLOW-UP arms (docs/EXPAB_PLAN.md, follow-up of 2026-12-01): same chooser protocol,
+# analysed on their own, OUTSIDE the original headline rule (which ranges over ARMS only).
+FOLLOWUP_ARMS = {
+    "A1_qt10": ("qwen_t", [("qwen_t", 10)]),
+}
+ALL_ARMS = {**ARMS, **FOLLOWUP_ARMS}
 RUNS = 3
 BEST_RE = re.compile(r"Best candidate\W{0,3}:?\W{0,3}(\d{1,2})", re.IGNORECASE)
 

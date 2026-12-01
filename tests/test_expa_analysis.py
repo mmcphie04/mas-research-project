@@ -70,3 +70,22 @@ def test_only_completed_arms_are_analysed_and_omissions_reported(tmp_path):
     assert r["arms_omitted"]["A2_5"]["chunks_done"] == r["arms_omitted"]["A2_5"]["chunks_expected"] - 1
     assert r["arms_omitted"]["A1_g10"] == {"status": "not run"}
     assert set(r["heldout"]) == {"A3"} and set(r["development_P1"]) == {"A3"}
+
+
+def test_followup_qt10_outside_the_headline_rule(tmp_path):
+    G, X, F = _load("gen_run"), _load("expa_analysis"), _load("expa_followup")
+    base = ["--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--limit", "30"]
+    for mode in ("gemma", "qwen_nt", "qwen_t"):
+        assert G.main(["--task", "bank", "--mode", mode, "--split", "all", *base, "--chunk", "10"]) == 0
+    assert F.run(tmp_path, "x", ROOT / "artifacts/expab/plan")["completion"] == {"status": "not run"}
+    assert G.main(["--task", "choose", "--arm", "A1_qt5", "--split", "all", *base, "--chunk", "10"]) == 0
+    assert G.main(["--task", "choose", "--arm", "A1_qt10", "--split", "heldout", *base, "--chunk", "10"]) == 0
+    r = F.run(tmp_path, "x", ROOT / "artifacts/expab/plan")
+    assert r["completion"]["status"] == "complete" and r["label"].startswith("PRE-REGISTERED FOLLOW-UP")
+    h = r["heldout"]
+    assert {"P1_minus_pool_plurality", "P2_minus_sc_matched_seconds", "P2_flags", "P3_gap"} <= set(h)
+    p = r["qt10_minus_qt5_paired"]
+    assert p["questions"] == h["questions"] and abs(p["accuracy"]["mean"] - (h["accuracy"]["mean"] - r["A1_qt5_recomputed"]["accuracy"]["mean"])) < 1e-12
+    # the committed analysis is untouched: A1_qt10 never enters its arms or its headline rule
+    main = X.run(tmp_path, "x", ROOT / "artifacts/expab/plan")
+    assert "A1_qt10" not in main["arm_completion"] and "A1_qt10" not in main["heldout"]

@@ -721,3 +721,45 @@ Each analysis was run once, from code committed before it ran. Outputs are in
 - **Exploratory, requested at the review:** `expb_panel_effect.py`, the panel-level effect against
   reconsider-alone on shared panels. Every interval includes zero.
 - **Figures:** `figures/part2/` (`scripts/make_part2_figures.py`), from the committed JSON only.
+
+## Pre-registered follow-up: A1_qt10 (2026-12-01; committed before it runs)
+
+**Label: pre-registered follow-up, outside the original headline rule.** The headline arm (A2_10)
+and the analysis of the eight original arms are unchanged. A1_qt10 never enters `tasks.ARMS`, the
+headline rule, or `expa_analysis.run`. The original analysis reproduces byte for byte with the code
+changes below.
+
+**Arm.**
+
+- `A1_qt10`: Qwen3-8B thinking chooses among its own 10 bank thinking answers
+  (`tasks.FOLLOWUP_ARMS`).
+- It is called only when those answers disagree.
+- The chooser protocol is exactly A1_qt5's: candidates are the distinct parsed answers, 3 permuted
+  runs, the plurality of the picks, and a 4,096-token thinking cap.
+- It runs on the held-out questions only. 983 of the 2,900 have a disagreeing pool (A1_qt5: 803).
+
+**Analysis** (`scripts/expa_followup.py`). It runs once, on the 2,900 held-out questions, using the
+same `expa_analysis.analyze` as the committed analysis:
+
+- **P1:** A1_qt10 minus the plurality vote of its 10-sample pool.
+- **P2:** A1_qt10 minus Qwen-thinking self-voting at matched GPU-seconds (and tokens). The
+  self-voting curve runs up to 10 samples. Every question is at or beyond the curve's end: the
+  arm's cost is the pool's 10 samples, plus 3 chooser calls when called. So the end value
+  (10-sample self-voting) is used, and the flags are reported.
+- **P3:** the verification–generation gap, as for the original arms.
+- **Also:** the decomposition, position bias and cost.
+- **The A1_qt5 → A1_qt10 difference, paired by question:**
+  - per question, A1_qt10's score minus A1_qt5's;
+  - paired question bootstrap, 10,000 resamples, seed 0;
+  - also the paired difference in P1 and in mean cost.
+- **If the arm is not complete,** its completion is reported and nothing is analysed.
+
+**Launch** (`artifacts/expab/ops/launch_followup_qt10_session.json`).
+
+- **Cap:** 20 units. Stop line = balance at launch − 20.
+- **Estimate:** ~10–12 units. That is 983 questions at the measured 4.6–5.6 GPU-seconds per
+  question for thinking choosers, plus setup, staging of the Qwen-thinking bank, and model load.
+- **Supervision:** as before (memory-capped supervisor, per-chunk backup to the laptop and Drive,
+  automatic runtime stop, laptop awake).
+
+**Then:** the arm is added to the frontier figure (figure A3), marked as the follow-up.

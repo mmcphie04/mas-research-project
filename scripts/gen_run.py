@@ -135,7 +135,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True, choices=["bank", "choose", "b", "judge", "sanity", "sanity_main250"])
     ap.add_argument("--mode", choices=sorted(E.MODES))
-    ap.add_argument("--arm", nargs="+", choices=sorted(T.ARMS))
+    ap.add_argument("--arm", nargs="+", choices=sorted(T.ALL_ARMS))
     ap.add_argument("--arms", nargs="+", choices=T.B_ARMS)
     ap.add_argument("--plan", default=str(ROOT / "artifacts/expab/plan"))
     ap.add_argument("--split", default="all", choices=["dev", "heldout", "all"])
@@ -183,7 +183,7 @@ def main(argv=None) -> int:
                 r["pick_position"], r["pick_answer"] = pos, (order[pos - 1] if pos > 0 else -1)
             return rows
         for arm in a.arm:  # arms with the same chooser share the loaded model
-            chooser, spec = T.ARMS[arm]
+            chooser, spec = T.ALL_ARMS[arm]
             reqs = []
             for q in qsel:
                 pool = T.pool_rows(bank, q.question_id, spec)

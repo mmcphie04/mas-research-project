@@ -1,0 +1,22 @@
+{
+ "note": "Follow-up launch (cap 20): pre-registered follow-up arm A1_qt10 -- Qwen3-8B thinking chooses among its own 10 bank thinking answers, only when they disagree; chooser protocol exactly as A1_qt5 (3 permuted runs, 4,096 thinking cap, chunks of 150 questions). Held-out questions only (983 of 2,900 have a disagreeing pool). Outside the original headline rule.",
+ "steps": [
+  {
+   "name": "prompt_check",
+   "env": "vllm",
+   "script": "prompt_check.py",
+   "args": []
+  },
+  {
+   "name": "qwen",
+   "env": "vllm",
+   "script": "multi_step.py",
+   "args": [
+    "--module",
+    "gen_run",
+    "--steps",
+    "[[\"--task\", \"choose\", \"--arm\", \"A1_qt10\", \"--set\", \"all\", \"--split\", \"heldout\", \"--chunk\", \"150\"]]"
+   ]
+  }
+ ]
+}

@@ -94,7 +94,11 @@ def interp(curve: np.ndarray, unit: float, budget: float) -> tuple[float, str]:
     return float(np.interp(budget, xs, curve)), ""
 
 
-def analyze(bank: pd.DataFrame, choose: pd.DataFrame, cost: dict, assign: dict, split: str) -> dict:
+def analyze(bank: pd.DataFrame, choose: pd.DataFrame, cost: dict, assign: dict, split: str,
+            arms: dict | None = None, per_question: dict | None = None) -> dict:
+    """``arms`` defaults to the eight pre-registered arms (tasks.ARMS); the follow-up passes its own.
+    If ``per_question`` is a dict, each arm's per-question frame is stored in it."""
+    arms = T.ARMS if arms is None else arms
     bank = bank[bank.question_id.map(assign) == split]
     choose = choose[choose.question_id.map(assign) == split] if len(choose) else choose
     bidx = T.bank_index(bank)
@@ -104,7 +108,7 @@ def analyze(bank: pd.DataFrame, choose: pd.DataFrame, cost: dict, assign: dict, 
     for r in choose.to_dict("records") if len(choose) else []:
         picks[(r["meta_arm"], r["question_id"])].append(r)
     out = {}
-    for arm, (chooser, spec) in T.ARMS.items():
+    for arm, (chooser, spec) in arms.items():
         if not len(choose) or arm not in set(choose.meta_arm):
             continue
         part = f"choose_{arm}"
@@ -138,6 +142,8 @@ def analyze(bank: pd.DataFrame, choose: pd.DataFrame, cost: dict, assign: dict, 
                          "no_correct_pick_is_plurality": (len(final & plural) / len(final)) if called and got and gold[q] not in cands else np.nan,
                          "positions": [(int(r["pick_position"]), int(r["meta_m"])) for r in runs if int(r["pick_position"]) > 0]})
         d = pd.DataFrame(rows)
+        if per_question is not None:
+            per_question[arm] = d
         diff = d.score - d.base
         mixed = d[d.mixed & d.called]
         pos = [p for ps in d.positions for p in ps]
