@@ -17,6 +17,22 @@ style of the midterm figures (branch `midterm-figures`).
 `#2a78d6` and reconsider-alone in the reconsideration orange `#eb6834`, as in the midterm; modes are separate panels or marker
 groups. The two mappings never share a figure.
 
+**Names.** Qwen = Qwen3-8B with thinking off; Qwen-think = Qwen3-8B with thinking on; Gemma = Gemma-3-12B. Key to the
+arm codes used in the analysis files (the only place the codes appear here):
+
+| label | code |
+|---|---|
+| Self-choose: Qwen-think (5) | `A1_qt5` |
+| Self-choose: Qwen (5) | `A1_qnt5` |
+| Self-choose: Qwen (10) | `A1_qnt10` |
+| Self-choose: Gemma (5) | `A1_g5` |
+| Self-choose: Gemma (10) | `A1_g10` |
+| Think-to-choose: Qwen (5 non-thinking) | `A2_5` |
+| Think-to-choose: Qwen (10 non-thinking) | `A2_10` |
+| Cross-family choose (5 Gemma + 5 Qwen) | `A3` |
+| Self-choose: Qwen-think (10), pre-registered follow-up | `A1_qt10` |
+| Vote over n samples: Gemma / Qwen / Qwen-think | self-consistency of the `gemma` / `qwen_nt` / `qwen_t` bank |
+
 "Pre-registered" means fixed in `docs/EXPAB_PLAN.md` before the data were analysed; intervals marked descriptive were added for
 the figures (`scripts/expb_panel_effect.py`, exploratory).
 
@@ -26,33 +42,33 @@ the figures (`scripts/expb_panel_effect.py`, exploratory).
 
 Held-out (2,900 questions), 95% paired question bootstrap (10,000 resamples, seed 0). Source: `artifacts/expab/analysis/expa_results.json` (`heldout.<arm>.P1_minus_pool_plurality`, `heldout.<arm>.P2_minus_sc_matched_seconds`, `P2_flags`). Plotted in percentage points.
 
-| arm | P1 (vs pool vote) | P2 (vs self-voting, matched GPU-seconds) | P2 questions beyond the 10-sample curve |
+| method | P1 (vs pool vote) | P2 (vs self-voting, matched GPU-seconds) | P2 questions beyond the 10-sample curve |
 |---|---|---|---|
-| A2_10 (headline) | 0.0388 [0.0269, 0.0506] | -0.0212 [-0.0326, -0.0097] | 1344 of 2900 |
-| A2_5 | 0.0329 [0.0218, 0.0439] | -0.0290 [-0.0408, -0.0171] | 1110 of 2900 |
-| A3 | 0.0302 [0.0168, 0.0437] | -0.0072 [-0.0194, 0.0049] | 1757 of 2900 |
-| A1_qt5 | 0.0131 [0.0034, 0.0229] | 0.0133 [0.0040, 0.0229] | 803 of 2900 |
-| A1_qnt5 | 0.0012 [-0.0103, 0.0126] | -0.0012 [-0.0125, 0.0103] | 1110 of 2900 |
-| A1_qnt10 | -0.0096 [-0.0226, 0.0033] | -0.0096 [-0.0226, 0.0033] | 2900 of 2900 |
-| A1_g5 | -0.0185 [-0.0313, -0.0058] | -0.0247 [-0.0372, -0.0123] | 1269 of 2900 |
-| A1_g10 | -0.0282 [-0.0422, -0.0144] | -0.0282 [-0.0422, -0.0144] | 2900 of 2900 |
+| Think-to-choose: Qwen (10 non-thinking) (headline) | 0.0388 [0.0269, 0.0506] | -0.0212 [-0.0326, -0.0097] | 1344 of 2900 |
+| Think-to-choose: Qwen (5 non-thinking) | 0.0329 [0.0218, 0.0439] | -0.0290 [-0.0408, -0.0171] | 1110 of 2900 |
+| Cross-family choose (5 Gemma + 5 Qwen) | 0.0302 [0.0168, 0.0437] | -0.0072 [-0.0194, 0.0049] | 1757 of 2900 |
+| Self-choose: Qwen-think (5) | 0.0131 [0.0034, 0.0229] | 0.0133 [0.0040, 0.0229] | 803 of 2900 |
+| Self-choose: Qwen (5) | 0.0012 [-0.0103, 0.0126] | -0.0012 [-0.0125, 0.0103] | 1110 of 2900 |
+| Self-choose: Qwen (10) | -0.0096 [-0.0226, 0.0033] | -0.0096 [-0.0226, 0.0033] | 2900 of 2900 |
+| Self-choose: Gemma (5) | -0.0185 [-0.0313, -0.0058] | -0.0247 [-0.0372, -0.0123] | 1269 of 2900 |
+| Self-choose: Gemma (10) | -0.0282 [-0.0422, -0.0144] | -0.0282 [-0.0422, -0.0144] | 2900 of 2900 |
 
-Draft caption: *Experiment A, pre-registered (held-out, 2,900 MMLU-Pro questions). Each row is a chooser arm: a model (color) reads a pool of candidate answers and picks one; three candidate orderings, plurality of the picks; the chooser is called only when the pool disagrees. (a) Accuracy gain over the plurality vote of the same pool (P1). (b) Gain over the chooser model voting with its own samples at the same measured GPU time (P2). Points: means; bars: 95% paired question-bootstrap intervals. Hollow: the chooser picks among its own samples. The headline arm (A2_10) was fixed as the largest development P1 gain before held-out was scored. In (b), questions where the arm costs more than the chooser's 10-sample voting curve are compared with that curve's 10-sample value (A2_10: 1,344 of 2,900 questions; A1_qnt10 and A1_g10: all), so for A1_qnt10 and A1_g10 panel (b) equals panel (a). Eight arms × three primary measures, no multiplicity correction.*
+Draft caption: *Experiment A, pre-registered (held-out, 2,900 MMLU-Pro questions). Each row is a chooser arm: a model (color) reads a pool of candidate answers and picks one; three candidate orderings, plurality of the picks; the chooser is called only when the pool disagrees. (a) Accuracy gain over the plurality vote of the same pool (P1). (b) Gain over the chooser model voting with its own samples at the same measured GPU time (P2). Points: means; bars: 95% paired question-bootstrap intervals. Hollow: the chooser picks among its own samples. The headline arm (Think-to-choose: Qwen (10 non-thinking)) was fixed as the largest development P1 gain before held-out was scored. In (b), questions where the arm costs more than the chooser's 10-sample voting curve are compared with that curve's 10-sample value (headline arm: 1,344 of 2,900 questions; Self-choose: Qwen (10) and Self-choose: Gemma (10): all), so for those two arms panel (b) equals panel (a). Eight arms × three primary measures, no multiplicity correction.*
 
 ## figA2_recognize_vs_produce
 
 P3 (verification–generation gap), held-out questions whose candidates include the correct answer and a wrong one; 95% paired question bootstrap. Source: `expa_results.json` (`heldout.<arm>.P3_gap`).
 
-| arm | questions | recognize (chooser accuracy) | produce (own single-answer accuracy) | difference |
+| method | questions | recognize (chooser accuracy) | produce (own single-answer accuracy) | difference |
 |---|---|---|---|---|
-| A1_qt5 | 582 | 0.617 [0.577, 0.656] | 0.513 [0.493, 0.534] | 0.104 [0.065, 0.143] |
-| A2_5 | 784 | 0.705 [0.673, 0.737] | 0.673 [0.647, 0.699] | 0.031 [0.002, 0.061] |
-| A2_10 | 1023 | 0.690 [0.662, 0.718] | 0.669 [0.647, 0.692] | 0.021 [-0.004, 0.045] |
-| A3 | 1451 | 0.712 [0.689, 0.736] | 0.682 [0.662, 0.702] | 0.030 [0.010, 0.051] |
-| A1_qnt5 | 784 | 0.587 [0.553, 0.622] | 0.515 [0.497, 0.533] | 0.072 [0.037, 0.108] |
-| A1_qnt10 | 1023 | 0.553 [0.523, 0.584] | 0.521 [0.503, 0.539] | 0.032 [0.001, 0.062] |
-| A1_g5 | 875 | 0.520 [0.488, 0.552] | 0.494 [0.478, 0.512] | 0.026 [-0.007, 0.059] |
-| A1_g10 | 1163 | 0.508 [0.479, 0.536] | 0.495 [0.479, 0.511] | 0.013 [-0.015, 0.040] |
+| Self-choose: Qwen-think (5) | 582 | 0.617 [0.577, 0.656] | 0.513 [0.493, 0.534] | 0.104 [0.065, 0.143] |
+| Think-to-choose: Qwen (5 non-thinking) | 784 | 0.705 [0.673, 0.737] | 0.673 [0.647, 0.699] | 0.031 [0.002, 0.061] |
+| Think-to-choose: Qwen (10 non-thinking) | 1023 | 0.690 [0.662, 0.718] | 0.669 [0.647, 0.692] | 0.021 [-0.004, 0.045] |
+| Cross-family choose (5 Gemma + 5 Qwen) | 1451 | 0.712 [0.689, 0.736] | 0.682 [0.662, 0.702] | 0.030 [0.010, 0.051] |
+| Self-choose: Qwen (5) | 784 | 0.587 [0.553, 0.622] | 0.515 [0.497, 0.533] | 0.072 [0.037, 0.108] |
+| Self-choose: Qwen (10) | 1023 | 0.553 [0.523, 0.584] | 0.521 [0.503, 0.539] | 0.032 [0.001, 0.062] |
+| Self-choose: Gemma (5) | 875 | 0.520 [0.488, 0.552] | 0.494 [0.478, 0.512] | 0.026 [-0.007, 0.059] |
+| Self-choose: Gemma (10) | 1163 | 0.508 [0.479, 0.536] | 0.495 [0.479, 0.511] | 0.013 [-0.015, 0.040] |
 
 Draft caption: *Experiment A, pre-registered P3, the verification–generation gap (held-out). On questions whose candidates include both the right answer and a wrong one: accuracy of the chooser's pick (recognize, solid) against the chooser model's own expected single-answer accuracy on the same questions, from its bank samples (produce, hatched). Bars: 95% paired question-bootstrap intervals. Right: recognize − produce in percentage points with its interval; bold where the interval excludes zero.*
 
@@ -60,24 +76,24 @@ Draft caption: *Experiment A, pre-registered P3, the verification–generation g
 
 Self-voting curves: exact expected plurality accuracy of n of the mode's bank samples (all subsets), held-out, at n × the measured GPU-seconds per sample (no intervals in the source). Chooser arms: held-out accuracy (95% question bootstrap) at their mean measured GPU-seconds per question. Source: `expa_results.json` (`self_consistency_heldout`, `heldout.<arm>.accuracy`, `heldout.<arm>.mean_cost`).
 
-| mode | s/sample | n=1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| line | s/sample | n=1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| gemma | 0.219 | 0.5916 | 0.5948 | 0.6097 | 0.6143 | 0.6188 | 0.6206 | 0.6230 | 0.6239 | 0.6249 | 0.6263 |
-| qwen_nt | 0.060 | 0.6334 | 0.6338 | 0.6468 | 0.6492 | 0.6520 | 0.6527 | 0.6539 | 0.6541 | 0.6547 | 0.6545 |
-| qwen_t | 0.507 | 0.7060 | 0.7064 | 0.7144 | 0.7157 | 0.7168 | 0.7171 | 0.7171 | 0.7171 | 0.7163 | 0.7162 |
+| Vote over n samples: Gemma | 0.219 | 0.5916 | 0.5948 | 0.6097 | 0.6143 | 0.6188 | 0.6206 | 0.6230 | 0.6239 | 0.6249 | 0.6263 |
+| Vote over n samples: Qwen | 0.060 | 0.6334 | 0.6338 | 0.6468 | 0.6492 | 0.6520 | 0.6527 | 0.6539 | 0.6541 | 0.6547 | 0.6545 |
+| Vote over n samples: Qwen-think | 0.507 | 0.7060 | 0.7064 | 0.7144 | 0.7157 | 0.7168 | 0.7171 | 0.7171 | 0.7171 | 0.7163 | 0.7162 |
 
-| arm | GPU-s per question | accuracy |
+| method | GPU-s per question | accuracy |
 |---|---|---|
-| A1_qt5 | 3.816 | 0.7293 [0.7132, 0.7453] |
-| A1_qnt5 | 0.451 | 0.6536 [0.6362, 0.6705] |
-| A1_qnt10 | 0.807 | 0.6448 [0.6274, 0.6622] |
-| A1_g5 | 1.880 | 0.6014 [0.5834, 0.6190] |
-| A1_g10 | 3.167 | 0.5980 [0.5806, 0.6152] |
-| A2_5 | 2.411 | 0.6853 [0.6682, 0.7021] |
-| A2_10 | 3.196 | 0.6932 [0.6763, 0.7100] |
-| A3 | 4.917 | 0.7085 [0.6919, 0.7247] |
+| Self-choose: Qwen-think (5) | 3.816 | 0.7293 [0.7132, 0.7453] |
+| Self-choose: Qwen (5) | 0.451 | 0.6536 [0.6362, 0.6705] |
+| Self-choose: Qwen (10) | 0.807 | 0.6448 [0.6274, 0.6622] |
+| Self-choose: Gemma (5) | 1.880 | 0.6014 [0.5834, 0.6190] |
+| Self-choose: Gemma (10) | 3.167 | 0.5980 [0.5806, 0.6152] |
+| Think-to-choose: Qwen (5 non-thinking) | 2.411 | 0.6853 [0.6682, 0.7021] |
+| Think-to-choose: Qwen (10 non-thinking) | 3.196 | 0.6932 [0.6763, 0.7100] |
+| Cross-family choose (5 Gemma + 5 Qwen) | 4.917 | 0.7085 [0.6919, 0.7247] |
 
-Draft caption: *Experiment A (held-out). Lines: each model voting with itself — exact expected plurality accuracy of 1–10 of its own samples (all subsets), plotted at n times its measured GPU-seconds per sample (no intervals). Points: chooser arms at their mean measured GPU-seconds per question (the pool's samples plus three chooser calls when the pool disagrees), with 95% question-bootstrap intervals; color = chooser model, shape = whose samples it picks among. Arms to the right of their chooser's curve are compared with the curve's end value in figure A1(b).*
+Draft caption: *Experiment A (held-out). Lines (Vote over n samples): each model voting with itself — exact expected plurality accuracy of 1–10 of its own samples (all subsets), plotted at n times its measured GPU-seconds per sample (no intervals). Points: chooser arms at their mean measured GPU-seconds per question (the pool's samples plus three chooser calls when the pool disagrees), with 95% question-bootstrap intervals; color = chooser model, shape = whose samples it picks among. Arms to the right of their chooser's curve are compared with the curve's end value in figure A1(b). Self-choose: Qwen-think (10) (italic label) is a pre-registered follow-up, run after the main analysis and outside its headline rule.*
 
 ## figB1_helpful_harmful
 

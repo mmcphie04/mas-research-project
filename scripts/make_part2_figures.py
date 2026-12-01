@@ -48,18 +48,21 @@ C = {
 }
 WIDE, NARROW = 6.5, 3.2
 
-# Experiment A arms: (chooser model, pool kind, label "chooser <- candidates")
+# Experiment A arms: (chooser model, pool kind, readable label). "Qwen" = Qwen3-8B with thinking off,
+# "Qwen-think" = thinking on, "Gemma" = Gemma-3-12B. Arm codes appear only in the README's key.
 ARMS = {
-    "A1_qt5": ("qwen_t", "own", "Thinking ← own ×5"),
-    "A1_qnt5": ("qwen_nt", "own", "Non-thinking ← own ×5"),
-    "A1_qnt10": ("qwen_nt", "own", "Non-thinking ← own ×10"),
-    "A1_g5": ("gemma", "own", "Gemma ← own ×5"),
-    "A1_g10": ("gemma", "own", "Gemma ← own ×10"),
-    "A2_5": ("qwen_t", "other", "Thinking ← non-thinking ×5"),
-    "A2_10": ("qwen_t", "other", "Thinking ← non-thinking ×10"),
-    "A3": ("qwen_t", "mixed", "Thinking ← 5 Gemma + 5 non-thinking"),
+    "A1_qt5": ("qwen_t", "own", "Self-choose: Qwen-think (5)"),
+    "A1_qnt5": ("qwen_nt", "own", "Self-choose: Qwen (5)"),
+    "A1_qnt10": ("qwen_nt", "own", "Self-choose: Qwen (10)"),
+    "A1_g5": ("gemma", "own", "Self-choose: Gemma (5)"),
+    "A1_g10": ("gemma", "own", "Self-choose: Gemma (10)"),
+    "A2_5": ("qwen_t", "other", "Think-to-choose: Qwen (5 non-thinking)"),
+    "A2_10": ("qwen_t", "other", "Think-to-choose: Qwen (10 non-thinking)"),
+    "A3": ("qwen_t", "mixed", "Cross-family choose (5 Gemma + 5 Qwen)"),
 }
-MODE_LABEL = {"gemma": "Gemma-3-12B", "qwen_nt": "Qwen3-8B non-thinking", "qwen_t": "Qwen3-8B thinking"}
+FOLLOWUP_LABEL = {"A1_qt10": "Self-choose: Qwen-think (10)"}
+LABEL = {**{a: v[2] for a, v in ARMS.items()}, **FOLLOWUP_LABEL}
+MODE_LABEL = {"gemma": "Gemma", "qwen_nt": "Qwen", "qwen_t": "Qwen-think"}
 B_ARMS = [("debate", "Debate"), ("dissent", "Dissent"), ("anon", "Anon"), ("alone", "Alone")]
 B_MODES = [("qwen_nt", "Non-thinking"), ("qwen_t", "Thinking")]
 
@@ -70,10 +73,10 @@ CAPTIONS = {
         "a pool of candidate answers and picks one; three candidate orderings, plurality of the picks; the chooser is called only "
         "when the pool disagrees. (a) Accuracy gain over the plurality vote of the same pool (P1). (b) Gain over the chooser model "
         "voting with its own samples at the same measured GPU time (P2). Points: means; bars: 95% paired question-bootstrap "
-        "intervals. Hollow: the chooser picks among its own samples. The headline arm (A2_10) was fixed as the largest development "
-        "P1 gain before held-out was scored. In (b), questions where the arm costs more than the chooser's 10-sample voting curve "
-        "are compared with that curve's 10-sample value (A2_10: 1,344 of 2,900 questions; A1_qnt10 and A1_g10: all), so for "
-        "A1_qnt10 and A1_g10 panel (b) equals panel (a). Eight arms × three primary measures, no multiplicity correction."),
+        "intervals. Hollow: the chooser picks among its own samples. The headline arm (Think-to-choose: Qwen (10 non-thinking)) was "
+        "fixed as the largest development P1 gain before held-out was scored. In (b), questions where the arm costs more than the "
+        "chooser's 10-sample voting curve are compared with that curve's 10-sample value (headline arm: 1,344 of 2,900 questions; "
+        "Self-choose: Qwen (10) and Self-choose: Gemma (10): all), so for those two arms panel (b) equals panel (a). Eight arms × three primary measures, no multiplicity correction."),
     "figA2_recognize_vs_produce": (
         "Experiment A, pre-registered P3, the verification–generation gap (held-out). On questions whose candidates include both "
         "the right answer and a wrong one: accuracy of the chooser's pick (recognize, solid) against the chooser model's own "
@@ -81,12 +84,12 @@ CAPTIONS = {
         "question-bootstrap intervals. Right: recognize − produce in percentage points with its interval; bold where the interval "
         "excludes zero."),
     "figA3_selfvoting_curves": (
-        "Experiment A (held-out). Lines: each model voting with itself — exact expected plurality accuracy of 1–10 of its own "
-        "samples (all subsets), plotted at n times its measured GPU-seconds per sample (no intervals). Points: chooser arms at "
+        "Experiment A (held-out). Lines (Vote over n samples): each model voting with itself — exact expected plurality accuracy "
+        "of 1–10 of its own samples (all subsets), plotted at n times its measured GPU-seconds per sample (no intervals). Points: chooser arms at "
         "their mean measured GPU-seconds per question (the pool's samples plus three chooser calls when the pool disagrees), with "
         "95% question-bootstrap intervals; color = chooser model, shape = whose samples it picks among. Arms to the right of their "
-        "chooser's curve are compared with the curve's end value in figure A1(b). A1_qt10 (italic label) is a pre-registered "
-        "follow-up — the thinking chooser on its own 10 samples — run after the main analysis and outside its headline rule."),
+        "chooser's curve are compared with the curve's end value in figure A1(b). Self-choose: Qwen-think (10) (italic label) is a "
+        "pre-registered follow-up, run after the main analysis and outside its headline rule."),
     "figB1_helpful_harmful": (
         "Experiment B (held-out full run; Qwen3-8B, one revision round, disputed 3-agent panels). Share of agents whose revision "
         "turned a wrong answer right (up) or a right answer wrong (down, hatched); numbers are the pre-registered counts. Peer arms "
@@ -125,6 +128,22 @@ style of the midterm figures (branch `midterm-figures`).
 `#3b3b98`, Qwen3-8B thinking `#b8429a`. Experiment B colors by *arm*: the peer arms (debate, dissent, anon) in the debate blue
 `#2a78d6` and reconsider-alone in the reconsideration orange `#eb6834`, as in the midterm; modes are separate panels or marker
 groups. The two mappings never share a figure.
+
+**Names.** Qwen = Qwen3-8B with thinking off; Qwen-think = Qwen3-8B with thinking on; Gemma = Gemma-3-12B. Key to the
+arm codes used in the analysis files (the only place the codes appear here):
+
+| label | code |
+|---|---|
+| Self-choose: Qwen-think (5) | `A1_qt5` |
+| Self-choose: Qwen (5) | `A1_qnt5` |
+| Self-choose: Qwen (10) | `A1_qnt10` |
+| Self-choose: Gemma (5) | `A1_g5` |
+| Self-choose: Gemma (10) | `A1_g10` |
+| Think-to-choose: Qwen (5 non-thinking) | `A2_5` |
+| Think-to-choose: Qwen (10 non-thinking) | `A2_10` |
+| Cross-family choose (5 Gemma + 5 Qwen) | `A3` |
+| Self-choose: Qwen-think (10), pre-registered follow-up | `A1_qt10` |
+| Vote over n samples: Gemma / Qwen / Qwen-think | self-consistency of the `gemma` / `qwen_nt` / `qwen_t` bank |
 
 "Pre-registered" means fixed in `docs/EXPAB_PLAN.md` before the data were analysed; intervals marked descriptive were added for
 the figures (`scripts/expb_panel_effect.py`, exploratory).
@@ -191,8 +210,8 @@ def figA1(out: Path, md: list[str]) -> None:
     h, head = r["heldout"], r["headline_arm"]
     order = ["A2_10", "A2_5", "A3", "A1_qt5", "A1_qnt5", "A1_qnt10", "A1_g5", "A1_g10"]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDE, 3.9), sharey=True, gridspec_kw={"wspace": 0.1})
-    for ax, key, title in ((a1, "P1_minus_pool_plurality", "(a) Gain over its pool's\nplurality vote"),
-                           (a2, "P2_minus_sc_matched_seconds", "(b) Gain over self-voting\nat equal GPU time")):
+    for ax, key, title in ((a1, "P1_minus_pool_plurality", "(a) Over its pool's\nplurality vote"),
+                           (a2, "P2_minus_sc_matched_seconds", "(b) Over self-voting\nat equal GPU time")):
         for y, arm in enumerate(order):
             d, col = h[arm][key], C[ARMS[arm][0]]
             hollow = ARMS[arm][1] == "own"
@@ -203,7 +222,7 @@ def figA1(out: Path, md: list[str]) -> None:
         ax.set_title(title, fontsize=9, loc="left")
         ax.set_xlabel("Percentage points")
         ygrid(ax, "x")
-    a1.set_yticks(range(len(order)), [f"{a}" + ("  (headline)" if a == head else "") + f"\n{ARMS[a][2]}" for a in order])
+    a1.set_yticks(range(len(order)), [LABEL[a] + ("\n(headline)" if a == head else "") for a in order])
     a1.invert_yaxis()
     for lab in a1.get_yticklabels():
         if "(headline)" in lab.get_text():
@@ -219,12 +238,12 @@ def figA1(out: Path, md: list[str]) -> None:
     md += ["## figA1_choosing_gains", "", "Held-out (2,900 questions), 95% paired question bootstrap (10,000 resamples, seed 0). "
            "Source: `artifacts/expab/analysis/expa_results.json` (`heldout.<arm>.P1_minus_pool_plurality`, "
            "`heldout.<arm>.P2_minus_sc_matched_seconds`, `P2_flags`). Plotted in percentage points.", "",
-           "| arm | P1 (vs pool vote) | P2 (vs self-voting, matched GPU-seconds) | P2 questions beyond the 10-sample curve |",
+           "| method | P1 (vs pool vote) | P2 (vs self-voting, matched GPU-seconds) | P2 questions beyond the 10-sample curve |",
            "|---|---|---|---|"]
     for arm in order:
         v = h[arm]
         beyond = v["P2_flags"]["seconds"].get("beyond_curve", 0)
-        md.append(f"| {arm}{' (headline)' if arm == head else ''} | {ci(v['P1_minus_pool_plurality'], 4)} | "
+        md.append(f"| {LABEL[arm]}{' (headline)' if arm == head else ''} | {ci(v['P1_minus_pool_plurality'], 4)} | "
                   f"{ci(v['P2_minus_sc_matched_seconds'], 4)} | {beyond} of {v['questions']} |")
     md.append("")
 
@@ -244,11 +263,11 @@ def figA2(out: Path, md: list[str]) -> None:
         ax.text(0.82, i, f"{100 * dif['mean']:+.1f} pts [{100 * dif['lo']:+.1f}, {100 * dif['hi']:+.1f}]",
                 va="center", fontsize=8, color=C["ink"] if sig else C["ink2"], fontweight="bold" if sig else "normal")
     ax.text(0.82, -0.85, "recognize − produce", fontsize=8, color=C["ink2"], va="center")
-    ax.set_yticks(range(len(order)), [f"{a}\n{ARMS[a][2]}" for a in order])
+    ax.set_yticks(range(len(order)), [LABEL[a] for a in order])
     ax.invert_yaxis()
     ax.set_xlim(0, 1.0)
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8])
-    ax.set_xlabel("Accuracy on questions whose candidates include a right and a wrong answer")
+    ax.set_xlabel("Accuracy, on questions with a right and a wrong candidate")
     ygrid(ax, "x")
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=C["ink2"], label="recognize: picks the right candidate"),
                        plt.Rectangle((0, 0), 1, 1, fc=tint(C["ink2"], 0.6), ec=C["ink2"], hatch="////", lw=0,
@@ -258,65 +277,78 @@ def figA2(out: Path, md: list[str]) -> None:
 
     md += ["## figA2_recognize_vs_produce", "", "P3 (verification–generation gap), held-out questions whose candidates include "
            "the correct answer and a wrong one; 95% paired question bootstrap. Source: `expa_results.json` (`heldout.<arm>.P3_gap`).", "",
-           "| arm | questions | recognize (chooser accuracy) | produce (own single-answer accuracy) | difference |", "|---|---|---|---|---|"]
+           "| method | questions | recognize (chooser accuracy) | produce (own single-answer accuracy) | difference |", "|---|---|---|---|---|"]
     for arm in order:
         p = h[arm]["P3_gap"]
-        md.append(f"| {arm} | {p['questions']} | {ci(p['chooser_accuracy'])} | {ci(p['own_single_accuracy'])} | {ci(p['difference'])} |")
+        md.append(f"| {LABEL[arm]} | {p['questions']} | {ci(p['chooser_accuracy'])} | {ci(p['own_single_accuracy'])} | {ci(p['difference'])} |")
     md.append("")
 
 
 def figA3(out: Path, md: list[str]) -> None:
     r = load("expa")
     sc, h = r["self_consistency_heldout"], r["heldout"]
-    fig, ax = plt.subplots(figsize=(WIDE, 3.3))
+    fu = load("followup") if SOURCES["followup"].exists() else None
+    has_fu = bool(fu and fu.get("completion", {}).get("status") == "complete")
+    fig, ax = plt.subplots(figsize=(WIDE, 4.2))
     for m in ("gemma", "qwen_nt", "qwen_t"):
         s = sc[m]
         x = [n * s["seconds_per_sample"] for n in s["n"]]
         ax.plot(x, s["accuracy"], color=C[m], lw=1.6, marker=".", ms=5, zorder=2)
-        ax.text(x[0] / 1.12, s["accuracy"][0], f"{MODE_LABEL[m]}\nvoting with itself, 1–10", color=C[m], fontsize=8,
+        ax.text(x[0] / 1.12, s["accuracy"][0], f"Vote over n samples:\n{MODE_LABEL[m]} (n = 1–10)", color=C[m], fontsize=8,
                 va="center", ha="right", linespacing=1.0)
     marker = {"own": "o", "other": "s", "mixed": "D"}
+    pts = {}
     for arm, (m, pool, _lab) in ARMS.items():
         v = h[arm]
-        x, acc = v["mean_cost"]["seconds"], v["accuracy"]
+        pts[arm] = (v["mean_cost"]["seconds"], v["accuracy"], m, pool)
+    if has_fu:
+        v = fu["heldout"]
+        pts["A1_qt10"] = (v["mean_cost"]["seconds"], v["accuracy"], "qwen_t", "own")
+    for x, acc, m, pool in pts.values():
         ax.errorbar([x], [acc["mean"]], yerr=err(acc), color=C[m], marker=marker[pool], mfc="white" if pool == "own" else C[m],
                     mec=C[m], mew=1.3, ms=6.5, elinewidth=0.9, capsize=0, ls="none", zorder=3)
-        dx, dy, ha = {"A2_5": (-7, -3, "right"), "A1_qnt5": (-7, 5, "right"), "A3": (7, -10, "left"),
-                      "A1_qnt10": (6, -9, "left"), "A1_g10": (6, -9, "left")}.get(arm, (6, 3, "left"))
-        ax.annotate(arm, (x, acc["mean"]), xytext=(dx, dy), textcoords="offset points", fontsize=7.5, color=C["ink2"], ha=ha)
-    fu = load("followup") if SOURCES["followup"].exists() else None
-    if fu and fu.get("completion", {}).get("status") == "complete":
-        v, m = fu["heldout"], "qwen_t"
-        x, acc = v["mean_cost"]["seconds"], v["accuracy"]
-        ax.errorbar([x], [acc["mean"]], yerr=err(acc), color=C[m], marker="o", mfc="white", mec=C[m], mew=1.3, ms=6.5,
-                    elinewidth=0.9, capsize=0, ls="none", zorder=3)
-        ax.annotate("A1_qt10 (follow-up)", (x, acc["mean"]), xytext=(6, 3), textcoords="offset points", fontsize=7.5,
-                    color=C["ink2"], ha="left", style="italic")
+    # labels: the thinking choosers stacked on the right (ordered by accuracy), the rest beside their points
+    right = sorted((a for a in pts if pts[a][2] == "qwen_t"), key=lambda a: -pts[a][1]["mean"])
+    place = {a: (11.0, 0.748 - 0.0165 * i, "left") for i, a in enumerate(right)}
+    place.update({"A1_qnt5": (0.30, 0.676, "right"), "A1_qnt10": (1.15, 0.660, "left"),
+                  "A1_g5": (1.55, 0.583, "right"), "A1_g10": (3.9, 0.583, "left")})
+    for arm, (x, acc, _m, _pool) in pts.items():
+        tx, ty, ha = place[arm]
+        lab = LABEL[arm].replace(": ", ":\n", 1) + ("\n(follow-up)" if arm in FOLLOWUP_LABEL else "")
+        ax.annotate(lab, (x, acc["mean"]), xytext=(tx, ty), textcoords="data", fontsize=7, color=C["ink2"], ha=ha,
+                    va="center", linespacing=1.0, style="italic" if arm in FOLLOWUP_LABEL else "normal",
+                    arrowprops={"arrowstyle": "-", "lw": 0.5, "color": C["axis"], "shrinkA": 1, "shrinkB": 4})
     ax.set_xscale("log")
     ax.set_xlabel("Measured GPU-seconds per question (log scale)")
     ax.set_ylabel("Held-out accuracy")
-    ax.set_xlim(0.012, 10)
+    ax.set_xlim(0.004, 60)
+    ax.set_ylim(0.57, 0.765)
     ygrid(ax)
     handles = [Line2D([], [], color=C["ink2"], marker="o", mfc="white", ls="none", ms=6, label="chooser picks among its own samples"),
-               Line2D([], [], color=C["ink2"], marker="s", ls="none", ms=6, label="among non-thinking samples"),
-               Line2D([], [], color=C["ink2"], marker="D", ls="none", ms=6, label="among 5 Gemma + 5 non-thinking")]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, -0.01), ncol=2, handletextpad=0.3, columnspacing=1.0)
+               Line2D([], [], color=C["ink2"], marker="s", ls="none", ms=6, label="among Qwen (non-thinking) samples"),
+               Line2D([], [], color=C["ink2"], marker="D", ls="none", ms=6, label="among 5 Gemma + 5 Qwen")]
+    leg = fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, -0.01), ncol=2, handletextpad=0.3, columnspacing=1.0)
+    fig.canvas.draw()
+    lb = leg.get_window_extent().transformed(fig.transFigure.inverted())
+    fig.text(0.45, lb.y0 - 0.01, "x = measured GPU-seconds per question. Each marker sits at the method's total cost\n(its pool's "
+             "samples plus any chooser calls); each line point at the cost of n samples.\nColor = the model that votes or chooses.",
+             ha="center", va="top", fontsize=7.5, color=C["ink2"], linespacing=1.1)
     save(fig, out, "figA3_selfvoting_curves", WIDE)
 
     md += ["## figA3_selfvoting_curves", "", "Self-voting curves: exact expected plurality accuracy of n of the mode's bank samples "
            "(all subsets), held-out, at n × the measured GPU-seconds per sample (no intervals in the source). Chooser arms: "
            "held-out accuracy (95% question bootstrap) at their mean measured GPU-seconds per question. "
            "Source: `expa_results.json` (`self_consistency_heldout`, `heldout.<arm>.accuracy`, `heldout.<arm>.mean_cost`).", "",
-           "| mode | s/sample | n=1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| line | s/sample | n=1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in ("gemma", "qwen_nt", "qwen_t"):
         s = sc[m]
-        md.append(f"| {m} | {s['seconds_per_sample']:.3f} | " + " | ".join(f"{a:.4f}" for a in s["accuracy"]) + " |")
-    md += ["", "| arm | GPU-s per question | accuracy |", "|---|---|---|"]
+        md.append(f"| Vote over n samples: {MODE_LABEL[m]} | {s['seconds_per_sample']:.3f} | " + " | ".join(f"{a:.4f}" for a in s["accuracy"]) + " |")
+    md += ["", "| method | GPU-s per question | accuracy |", "|---|---|---|"]
     for arm in ARMS:
-        md.append(f"| {arm} | {h[arm]['mean_cost']['seconds']:.3f} | {ci(h[arm]['accuracy'], 4)} |")
-    if fu and fu.get("completion", {}).get("status") == "complete":
+        md.append(f"| {LABEL[arm]} | {h[arm]['mean_cost']['seconds']:.3f} | {ci(h[arm]['accuracy'], 4)} |")
+    if has_fu:
         v = fu["heldout"]
-        md.append(f"| A1_qt10 (pre-registered follow-up; `expa_followup_qt10.json`) | {v['mean_cost']['seconds']:.3f} | "
+        md.append(f"| {LABEL['A1_qt10']} — pre-registered follow-up (`expa_followup_qt10.json`) | {v['mean_cost']['seconds']:.3f} | "
                   f"{ci(v['accuracy'], 4)} |")
     md.append("")
 
