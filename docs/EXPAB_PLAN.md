@@ -792,3 +792,12 @@ readouts.
 - **Labelled exploratory support; nothing pre-registered depends on it.**
 
 **Then:** rerun `expb_probe.py` (the committed design), with R now available on development.
+
+**Decision (2026-12-01, after the probe-suite review): the development R readouts are skipped.**
+
+- They were not launched, and no `_rr` parts exist.
+- The committed R probe (layer chosen on development, evaluated on held-out) therefore remains
+  "not computable as committed", as reported.
+- R is analysed only in the exploratory held-out probe suite (`expb_probe_suite.py`).
+- The prepared code (`readouts.r_row`, `hf_readouts --r-only`, the splice in `expb_probe.py`)
+  stays in the repo, unused.
