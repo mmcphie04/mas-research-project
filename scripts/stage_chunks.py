@@ -78,6 +78,20 @@ class ColabChunkStager:
         self.cli._colab("upload", "-s", self.cli.session, str(local), f"{self.root}/{remote_name}", timeout=600)
 
 
+def _retry(fn, tries: int, log, what: str, wait: float = 10.0):
+    """A transient CLI failure (seen live: a client-side ReadTimeout against a distant runtime) is
+    retried; read-only calls only."""
+    for attempt in range(1, tries + 1):
+        try:
+            return fn()
+        except RuntimeError as exc:
+            log(json.dumps({"retry_call": what, "attempt": attempt, "error": str(exc)[:200]}))
+            if attempt == tries:
+                raise
+            time.sleep(wait)
+    return None
+
+
 def batches(dirs: list[Path], batch_mb: float) -> list[list[Path]]:
     out, cur, size = [], [], 0
     for d in dirs:
@@ -96,7 +110,7 @@ def stage(stager, src: Path, job: str, parts: list[str], log=print, batch_mb: fl
         if not is_complete(d):
             raise SystemExit(f"{d.name} is not complete locally")
         _check_hashes(d)  # only verified chunks are sent
-    have = set(stager.present([d.name for d in dirs]))
+    have = set(_retry(lambda: stager.present([d.name for d in dirs]), tries, log, "present"))
     sent, t0 = [], time.time()
     with tempfile.TemporaryDirectory() as tmp:
         for batch in batches([d for d in dirs if d.name not in have], batch_mb):
@@ -132,7 +146,7 @@ def stage(stager, src: Path, job: str, parts: list[str], log=print, batch_mb: fl
                     tar.unlink(missing_ok=True)
     job_file = src / f"{job}-job.json"
     if job_file.exists():
-        stager.put_file(job_file, job_file.name)
+        _retry(lambda: stager.put_file(job_file, job_file.name), tries, log, "put_file")  # an overwrite: idempotent
     return {"chunks": len(dirs), "sent": len(sent), "skipped": len(dirs) - len(sent), "seconds": round(time.time() - t0, 1)}
 
 

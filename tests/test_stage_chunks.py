@@ -93,3 +93,23 @@ def test_staging_survives_stalled_calls_and_batches(tmp_path):
             def install(self, tar, names):
                 raise RuntimeError("stalled")
         S.stage(Dead(tmp_path / "rt3"), src, "x", ["bank_qwen_nt__all_orig"], log=lambda m: None, tries=2)
+
+
+def test_staging_retries_a_failed_first_status_call(tmp_path, monkeypatch):
+    G, S = _load("gen_run"), _load("stage_chunks")
+    monkeypatch.setattr(S.time, "sleep", lambda s: None)
+    src = tmp_path / "laptop"
+    assert G.main(["--task", "bank", "--mode", "qwen_nt", "--out-root", str(src), "--job", "x", "--engine", "stub",
+                   "--limit", "4", "--chunk", "2", "--tag", "orig"]) == 0
+
+    class Flaky(Fake):
+        n = 0
+
+        def present(self, names):
+            Flaky.n += 1
+            if Flaky.n == 1:
+                raise RuntimeError("colab exec failed: ReadTimeout (read timeout=10)")
+            return super().present(names)
+
+    out = S.stage(Flaky(tmp_path / "rt"), src, "x", ["bank_qwen_nt__all_orig"], log=lambda m: None)
+    assert out["sent"] == 2 and Flaky.n == 2
