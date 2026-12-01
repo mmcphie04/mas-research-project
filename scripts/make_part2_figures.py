@@ -29,6 +29,7 @@ SOURCES = {
     "expa": AN / "expa_results.json",
     "expb": AN / "expb_results.json",
     "panel": AN / "expb_panel_effect.json",
+    "followup": AN / "expa_followup_qt10.json",  # optional: drawn only once the follow-up is analysed
 }
 
 # The midterm palette (same hexes). Experiment A colors by CHOOSER MODEL; Experiment B by ARM
@@ -84,7 +85,8 @@ CAPTIONS = {
         "samples (all subsets), plotted at n times its measured GPU-seconds per sample (no intervals). Points: chooser arms at "
         "their mean measured GPU-seconds per question (the pool's samples plus three chooser calls when the pool disagrees), with "
         "95% question-bootstrap intervals; color = chooser model, shape = whose samples it picks among. Arms to the right of their "
-        "chooser's curve are compared with the curve's end value in figure A1(b)."),
+        "chooser's curve are compared with the curve's end value in figure A1(b). A1_qt10 (italic label) is a pre-registered "
+        "follow-up — the thinking chooser on its own 10 samples — run after the main analysis and outside its headline rule."),
     "figB1_helpful_harmful": (
         "Experiment B (held-out full run; Qwen3-8B, one revision round, disputed 3-agent panels). Share of agents whose revision "
         "turned a wrong answer right (up) or a right answer wrong (down, hatched); numbers are the pre-registered counts. Peer arms "
@@ -282,6 +284,14 @@ def figA3(out: Path, md: list[str]) -> None:
         dx, dy, ha = {"A2_5": (-7, -3, "right"), "A1_qnt5": (-7, 5, "right"), "A3": (7, -10, "left"),
                       "A1_qnt10": (6, -9, "left"), "A1_g10": (6, -9, "left")}.get(arm, (6, 3, "left"))
         ax.annotate(arm, (x, acc["mean"]), xytext=(dx, dy), textcoords="offset points", fontsize=7.5, color=C["ink2"], ha=ha)
+    fu = load("followup") if SOURCES["followup"].exists() else None
+    if fu and fu.get("completion", {}).get("status") == "complete":
+        v, m = fu["heldout"], "qwen_t"
+        x, acc = v["mean_cost"]["seconds"], v["accuracy"]
+        ax.errorbar([x], [acc["mean"]], yerr=err(acc), color=C[m], marker="o", mfc="white", mec=C[m], mew=1.3, ms=6.5,
+                    elinewidth=0.9, capsize=0, ls="none", zorder=3)
+        ax.annotate("A1_qt10 (follow-up)", (x, acc["mean"]), xytext=(6, 3), textcoords="offset points", fontsize=7.5,
+                    color=C["ink2"], ha="left", style="italic")
     ax.set_xscale("log")
     ax.set_xlabel("Measured GPU-seconds per question (log scale)")
     ax.set_ylabel("Held-out accuracy")
@@ -304,6 +314,10 @@ def figA3(out: Path, md: list[str]) -> None:
     md += ["", "| arm | GPU-s per question | accuracy |", "|---|---|---|"]
     for arm in ARMS:
         md.append(f"| {arm} | {h[arm]['mean_cost']['seconds']:.3f} | {ci(h[arm]['accuracy'], 4)} |")
+    if fu and fu.get("completion", {}).get("status") == "complete":
+        v = fu["heldout"]
+        md.append(f"| A1_qt10 (pre-registered follow-up; `expa_followup_qt10.json`) | {v['mean_cost']['seconds']:.3f} | "
+                  f"{ci(v['accuracy'], 4)} |")
     md.append("")
 
 
