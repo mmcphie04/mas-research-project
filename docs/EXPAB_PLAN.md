@@ -801,3 +801,9 @@ readouts.
 - R is analysed only in the exploratory held-out probe suite (`expb_probe_suite.py`).
 - The prepared code (`readouts.r_row`, `hf_readouts --r-only`, the splice in `expb_probe.py`)
   stays in the repo, unused.
+
+**Superseded the same day (2026-12-01): the development R readouts WILL run.** The user confirmed
+they want them, which reverses the "skipped" note above. They run after the A1_qt10 follow-up:
+
+- HF only, cap 3, on an A100.
+- Then the committed `expb_probe.py` is rerun with R available on development, as written.
