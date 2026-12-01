@@ -3,8 +3,15 @@ system torch for readouts and activations). Run after setup.py (code + token in 
 
     python artifacts/expab/ops/setup_vllm.py      # prints and writes /content/vllm_env_versions.json
 
-Pinned: vllm 0.33.0 (released 2026-11-02; torch 2.14.0, transformers >=5.16.1,<5.21); falls back to
-0.32.0 (torch 2.13.0) if the first does not import with CUDA. Never touches the system environment.
+LOCKED (2026-12-01, after the A1_qt10 engine-start failure): when the lock file is present the
+environment is installed EXACTLY from it with ``uv pip sync`` (every package pinned, hashes checked, no
+resolution, no fallback). The lock reproduces launch 4b's environment: vllm 0.33.0 and its
+dependencies resolved as of 2026-11-22T00:10Z (``uv pip compile --exclude-newer``) for Python 3.13 on
+manylinux x86_64; the runtime's Python must be 3.13. The installed set is checked against the lock and
+the freeze is written to /content/vllm_env_freeze.txt.
+
+Without the lock (older checkouts): vllm 0.33.0 resolved fresh, falling back to 0.32.0. Never touches
+the system environment.
 """
 import json
 import os
@@ -32,8 +39,33 @@ if not os.path.exists(PY):
 probe = ("import json, torch, vllm, transformers, pandas, pyarrow; print(json.dumps({'vllm': vllm.__version__, "
          "'torch': torch.__version__, 'cuda': torch.version.cuda, 'cuda_available': torch.cuda.is_available(), "
          "'transformers': transformers.__version__, 'pandas': pandas.__version__}))")
+LOCK = "/content/mas-research-project/artifacts/expab/ops/vllm_env/vllm-0.33.0-launch4b.lock.txt"
 info = None
-for v in VERSIONS:
+if os.path.exists(LOCK):
+    if sys.version_info[:2] != (3, 13):
+        raise SystemExit(f"the lock is for Python 3.13; the runtime has {sys.version.split()[0]}; nothing installed")
+    r = sh(UV, "pip", "sync", "--python", PY, LOCK)
+    if r.returncode:
+        raise SystemExit(f"locked install failed (no fallback): {(r.stderr or r.stdout)[-2000:]}")
+    p = sh(PY, "-c", probe, timeout=600)
+    if p.returncode or '"cuda_available": true' not in p.stdout:
+        raise SystemExit(f"locked environment does not import with CUDA: {(p.stderr or p.stdout)[-2000:]}")
+    info = json.loads(p.stdout.strip().splitlines()[-1])
+    freeze = sh(UV, "pip", "freeze", "--python", PY).stdout
+    open("/content/vllm_env_freeze.txt", "w").write(freeze)
+    import re
+
+    def norm(name):  # PEP 503
+        return re.sub(r"[-_.]+", "-", name.strip().lower())
+
+    want = {norm(line.split("==")[0]): line.split("==")[1].split()[0].strip(" \\")
+            for line in open(LOCK) if "==" in line and not line.lstrip().startswith("#")}
+    have = {norm(x.split("==")[0]): x.split("==")[1].strip() for x in freeze.splitlines() if "==" in x}
+    info["lock"] = os.path.basename(LOCK)
+    info["lock_mismatches"] = {k: [v, have.get(k)] for k, v in want.items() if have.get(k) != v}
+    if info["lock_mismatches"]:
+        raise SystemExit(f"installed packages differ from the lock: {info['lock_mismatches']}")
+for v in ([] if info else VERSIONS):
     r = sh(UV, "pip", "install", "--python", PY, "-q", f"vllm=={v}", "pandas", "pyarrow")
     if r.returncode:
         print(f"vllm {v}: install failed: {r.stderr[-800:]}")
@@ -45,6 +77,7 @@ for v in VERSIONS:
     print(f"vllm {v}: import/CUDA check failed: {(p.stderr or p.stdout)[-800:]}")
 if info is None:
     raise SystemExit("no pinned vLLM version imports with CUDA; nothing launched")
+info["python"] = sys.version.split()[0]
 # best effort: vLLM's prebuilt FlashInfer kernels (sampling and attention); recorded, never required
 try:
     k = sh(f"{ENV}/bin/vllm", "download-kernels", timeout=600)

@@ -807,3 +807,33 @@ they want them, which reverses the "skipped" note above. They run after the A1_q
 
 - HF only, cap 3, on an A100.
 - Then the committed `expb_probe.py` is rerun with R available on development, as written.
+
+## A1_qt10 follow-up: fourth attempt (approved 2026-12-01)
+
+**Why the third attempt failed.** The vLLM engine failed to start ("Engine core initialization
+failed"), and the root cause was lost with the runtime. `setup_vllm.py` re-resolved vLLM's
+dependencies at every launch. A resolve today differs from launch 4b's in 29 packages; torch,
+triton, flashinfer and transformers are unchanged. The changes include msgspec 0.22.0 → 0.23.0
+(used for messages between vLLM's engine processes), huggingface-hub, httpx and opentelemetry.
+That is plausible as the cause but not verified.
+
+**Fixes:**
+
+1. **Pinned environment.** `artifacts/expab/ops/vllm_env/vllm-0.33.0-launch4b.lock.txt` holds 203
+   packages with hashes. It reproduces launch 4b's resolve of `vllm==0.33.0, pandas, pyarrow`:
+   `uv pip compile --exclude-newer 2026-11-22T00:10:00Z`, Python 3.13, manylinux x86_64.
+   - `setup_vllm.py` installs exactly from it with `uv pip sync`: no resolve, no fallback.
+   - It checks the installed set against the lock and requires Python 3.13.
+2. **Engine check before staging** (`artifacts/expab/ops/check_vllm.py`).
+   - It starts the project's `VLLMEngine` with Qwen3-8B, using a chooser run's settings, and
+     generates a few tokens.
+   - On failure the full output (with `nvidia-smi`) is kept in
+     `artifacts/expab/ops/vllm_check_<session>.log`. The runtime is stopped at once, and nothing
+     is staged or launched.
+   - The vLLM setup output is kept likewise. The launch script is `artifacts/expab/ops/launch_chain.sh`.
+3. **Cap:** 20 units in total for the follow-up, including the 3.75 already spent. Stop line =
+   balance at launch − 16.25.
+4. **Order:** after the development R readouts finish, so two supervisors never share the local
+   archive at once.
+
+The protocol, analysis and labelling are unchanged.
