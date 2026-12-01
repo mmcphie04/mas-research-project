@@ -204,3 +204,11 @@ down (~09:50); the runtime job was unaffected, but nothing would have stopped an
 | 17:27–17:48 | session `lq10b` granted on the first request (us-central1); setup at `48ac05e`; the vLLM environment took 19 min (about 6 min before); staging 70 Qwen-thinking bank chunks in 3 batches, 26 s, no stalls; launched 17:48; supervisor started (stop line 34.90) |
 | 17:48–17:53 | prompt gate passed (13 s); **qwen step failed after 133 s: vLLM "Engine core initialization failed"** (after "Using LBNHC KV cache layout"); the root cause preceded the 15 kept log lines and was lost with the runtime. Supervisor: archive verified, **runtime stopped** 17:53:12. Balance 51.15: the follow-up has spent **3.75 units** over three attempts, nothing produced. Third failure: stopped to report |
 | 18:10 | diagnostics for the next attempt: the session record keeps every error-like line of a failed step (up to 80) and the GPU's name, memory and driver (nvidia-smi) |
+
+## 2026-12-01: development R readouts (HF only; cap 3, stop line 48.15)
+
+| time | event |
+|---|---|
+| 17:58–18:34 | three A100 requests refused, then session `ldr` granted 18:34; setup at `ec22bbf`; vLLM setup skipped; 16 pilot chunks staged in 7 s |
+| 18:40 | **the launch call lost its connection** (CLI "Connection was lost"); the launch script stopped the runtime 18:40:41; nothing ran. Balance 50.70 (**0.45 units**) |
+| 18:50 | fix: `launch_cmd.py` is idempotent (a live job in the pid file is never started again), and the launch script retries the launch call up to 3 times; relaunch (second attempt) |

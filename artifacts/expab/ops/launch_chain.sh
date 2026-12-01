@@ -37,7 +37,8 @@ if [ -n "$PARTS" ]; then
   done
   [ -n "$staged" ] || fail "staging"
 fi
-out=$(timeout 300 colab --auth=adc exec -s $SES -f artifacts/next_phase/ops/launch_cmd.py --timeout 240 2>&1 | grep -v "$F" | tail -1); echo "$out" | cut -c1-110
+# the launch call is retried on a lost connection; launch_cmd.py is idempotent (never starts a second job)
+for t in 1 2 3; do out=$(timeout 300 colab --auth=adc exec -s $SES -f artifacts/next_phase/ops/launch_cmd.py --timeout 240 2>&1 | grep -v "$F" | tail -1); echo "$(date +%H:%M:%S) launch call $t: $out" | cut -c1-140; echo "$out" | grep -q "launched expab pid" && break; sleep 15; done
 echo "$out" | grep -q "launched expab pid" || fail "launch"
 echo "=== $LABEL started $(date -Is) ===" >> runs/expab/supervisor-expab.out
 setsid nohup systemd-run --user --scope -p MemoryMax=6G uv run python scripts/g4_supervisor.py --kind gen --session $SES --job expab --dest runs/expab --remote-root /content/expab --code-dir /content/mas-research-project --stop-balance $STOPB --wind-down 0.5 --poll 150 --offdevice-set expab >> runs/expab/supervisor-expab.out 2>&1 < /dev/null & disown

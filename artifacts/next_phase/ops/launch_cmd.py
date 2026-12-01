@@ -22,6 +22,14 @@ for tgz, dest in env.get("EXTRACT", {}).items():
         t.extractall(dest, filter="data")
 pidfile, logfile = env.get("PIDFILE", f"/content/{name}.pid"), env.get("LOGFILE", f"/content/{name}.log")
 os.makedirs(os.path.dirname(pidfile), exist_ok=True)
+# idempotent (2026-12-01): a retried launch call -- e.g. after the CLI lost its connection mid-call --
+# must never start a second job. A live (non-zombie) process in the pid file means it already started.
+if os.path.exists(pidfile):
+    old = open(pidfile).read().strip()
+    st = subprocess.run(["ps", "-p", old, "-o", "stat="], capture_output=True, text=True).stdout.strip()
+    if st and not st.startswith("Z"):
+        print("launched", name, "pid", old, "(already running; not started again)")
+        raise SystemExit(0)
 log = open(logfile, "a")
 p = subprocess.Popen([sys.executable, *env["CMD"]], cwd=code, stdout=log, stderr=subprocess.STDOUT,
                      start_new_session=True,
