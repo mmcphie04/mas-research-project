@@ -52,3 +52,22 @@ def test_probe_v2_mechanics(stub, tmp_path):
             "e_gate:baseline_helpful_harmful"} <= set(pa)
     assert pa["g_oracle"]["mean"] >= max(pa["a_round0"]["mean"], pa["b_finals"]["mean"]) - 1e-12
     assert "c_answer_level correctness" in r["panels"]["debate"]["probe_minus_matching_baseline"]
+
+
+def test_adaptive_choosing_mechanics(tmp_path):
+    G, X = _load("scripts/gen_run.py", "gen_run"), _load("analysis/expa_adaptive.py", "expa_adaptive")
+    base = ["--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--split", "heldout", "--limit", "40", "--chunk", "10"]
+    for mode in ("gemma", "qwen_nt", "qwen_t"):
+        assert G.main(["--task", "bank", "--mode", mode, *base]) == 0
+    for arm in ("A2_10", "A1_qt5", "A3"):
+        assert G.main(["--task", "choose", "--arm", arm, *base]) == 0
+    assert X.main(["--root", str(tmp_path), "--job", "x", "--out", str(tmp_path / "o")]) == 0
+    r = json.loads((tmp_path / "o" / "expa_adaptive.json").read_text())["arms"]
+    for arm, v in r.items():
+        k = v["pool_size"]
+        sw = v["sweep"]
+        assert sw["0"]["share_called"] == 0 and sw["0"]["minus_pool_vote"]["mean"] == 0
+        assert sw["0"]["mean_gpu_seconds"] <= sw[str(k + 1)]["mean_gpu_seconds"]
+        assert all(sw[str(t)]["share_called"] <= sw[str(t + 1)]["share_called"] for t in range(k + 1))
+        assert len(v["cross_fitted"]["chosen_t_per_fold"]) == 5
+    assert X.margin([1, 1, 2, -1]) == 1 and X.margin([3, 3]) == 2 and X.margin([-1]) == 0
