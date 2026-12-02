@@ -1,0 +1,11 @@
+[12:58:25] qwen_nt correctness fold 0: auto ('l1', 'catBR', 0.003) inner 0.6029689608636977 (527 s)
+[13:04:33] qwen_nt correctness fold 1: auto ('cp', 'L22@B', 0.001) inner 0.6987724268177526 (368 s)
+[13:09:48] qwen_nt correctness fold 2: auto ('l2', 'L31@B', 0.001) inner 0.6568501920614597 (315 s)
+[13:16:25] qwen_nt correctness fold 3: auto ('cp', 'L22@B', 0.001) inner 0.6224743980071963 (397 s)
+[13:21:22] qwen_nt correctness fold 4: auto ('cp', 'L22@B', 0.001) inner 0.65715069997255 (297 s)
+[13:22:56] qwen_nt helpful_harmful fold 0: auto ('l1', 'cat3@B', 0.3) inner 0.6744186046511628 (60 s)
+[13:23:37] qwen_nt helpful_harmful fold 1: auto ('l2', 'L22@B', 1.0) inner 0.6118143459915611 (42 s)
+[13:24:19] qwen_nt helpful_harmful fold 2: auto ('l2', 'L22@B', 0.01) inner 0.6311111111111111 (41 s)
+[13:25:24] qwen_nt helpful_harmful fold 3: auto ('pca64', 'catBR', 0.1) inner 0.673469387755102 (66 s)
+[13:27:02] qwen_nt helpful_harmful fold 4: auto ('lda', 'catBR', None) inner 0.7611111111111111 (98 s)
+[13:27:23] done in 2278 s
