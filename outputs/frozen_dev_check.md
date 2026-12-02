@@ -39,4 +39,12 @@ pre-registered hypotheses.
 
 ## 2. Results
 
-(Appended by the script after the run; section 1 is not edited.)
+| mode | frozen C | dev rows | probe within-q AUROC | baseline within-q AUROC | probe − baseline |
+|---|---|---|---|---|---|
+| qwen_nt | 0.0001 | 599 | 0.608 [0.503, 0.711] | 0.645 [0.509, 0.750] | -0.037 [-0.164, 0.110] |
+| qwen_t | 0.001 | 598 | 0.610 [0.501, 0.720] | 0.539 [0.425, 0.628] | 0.071 [-0.074, 0.235] |
+
+| mode | panels | b. finals plurality | c. baseline | c. probe | g. oracle | probe c − finals (pts) | probe c − baseline c (pts) |
+|---|---|---|---|---|---|---|---|
+| qwen_nt | 100 | 0.363 [0.269, 0.461] | 0.360 [0.263, 0.460] | 0.340 [0.242, 0.440] | 0.640 [0.536, 0.743] | -2.3 [-9.0, +4.1] | -2.0 [-8.3, +4.0] |
+| qwen_t | 100 | 0.483 [0.381, 0.587] | 0.460 [0.359, 0.562] | 0.480 [0.371, 0.586] | 0.700 [0.592, 0.800] | -0.3 [-6.1, +5.2] | +2.0 [-3.9, +7.5] |

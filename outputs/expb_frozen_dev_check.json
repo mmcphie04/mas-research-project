@@ -1,0 +1,183 @@
+{
+ "label": "FROZEN DEVELOPMENT-SPLIT CHECK (EXPLORATORY; models fit on held-out, development scored once)",
+ "modes": {
+  "qwen_nt": {
+   "frozen_C": 0.0001,
+   "heldout_cv_within_question_auroc": {
+    "0.0001": 0.6008079925752033,
+    "0.001": 0.5967134356062674,
+    "0.01": 0.585357864279085,
+    "0.1": 0.5744390456952557,
+    "1.0": 0.5672326254299285
+   },
+   "heldout_fit_rows": 11001,
+   "dev_rows_auroc": {
+    "probe": {
+     "within_question_auroc": {
+      "questions": 56,
+      "pairs": 541,
+      "mean": 0.6081330868761553,
+      "lo": 0.5030665551217698,
+      "hi": 0.711021021021021
+     },
+     "ordinary_auroc": 0.7007985087785586
+    },
+    "output+peer baseline": {
+     "within_question_auroc": {
+      "questions": 56,
+      "pairs": 541,
+      "mean": 0.6451016635859519,
+      "lo": 0.5094320009414349,
+      "hi": 0.75
+     },
+     "ordinary_auroc": 0.6338572760019144
+    },
+    "probe_minus_baseline": {
+     "questions": 56,
+     "pairs": 541,
+     "mean": -0.036968576709796676,
+     "lo": -0.1641038525963149,
+     "hi": 0.1097858998951665
+    },
+    "rows": 599
+   },
+   "dev_debate_panels": {
+    "panels": 100,
+    "questions": 89,
+    "accuracy": {
+     "b_finals": {
+      "n": 100,
+      "groups": 89,
+      "mean": 0.3633333333333333,
+      "lo": 0.26936026936026936,
+      "hi": 0.4607895285773883
+     },
+     "c_baseline": {
+      "n": 100,
+      "groups": 89,
+      "mean": 0.36,
+      "lo": 0.26262626262626265,
+      "hi": 0.46
+     },
+     "c_probe": {
+      "n": 100,
+      "groups": 89,
+      "mean": 0.34,
+      "lo": 0.24210526315789474,
+      "hi": 0.44
+     },
+     "g_oracle": {
+      "n": 100,
+      "groups": 89,
+      "mean": 0.64,
+      "lo": 0.5360824742268041,
+      "hi": 0.7425813295615274
+     }
+    },
+    "c_probe_minus_b_finals": {
+     "n": 100,
+     "groups": 89,
+     "mean": -0.02333333333333333,
+     "lo": -0.09,
+     "hi": 0.04088050314465409
+    },
+    "c_probe_minus_c_baseline": {
+     "n": 100,
+     "groups": 89,
+     "mean": -0.02,
+     "lo": -0.08256880733944955,
+     "hi": 0.04
+    }
+   }
+  },
+  "qwen_t": {
+   "frozen_C": 0.001,
+   "heldout_cv_within_question_auroc": {
+    "0.0001": 0.6201798610164873,
+    "0.001": 0.6395966752963619,
+    "0.01": 0.6321024662760594,
+    "0.1": 0.6084616432756507,
+    "1.0": 0.5906117999727484
+   },
+   "heldout_fit_rows": 8148,
+   "dev_rows_auroc": {
+    "probe": {
+     "within_question_auroc": {
+      "questions": 53,
+      "pairs": 631,
+      "mean": 0.6101426307448494,
+      "lo": 0.5008074333955737,
+      "hi": 0.7200643845314639
+     },
+     "ordinary_auroc": 0.599321038627397
+    },
+    "output+peer baseline": {
+     "within_question_auroc": {
+      "questions": 53,
+      "pairs": 631,
+      "mean": 0.5388272583201268,
+      "lo": 0.425268972429578,
+      "hi": 0.6275056653183473
+     },
+     "ordinary_auroc": 0.5760849619231122
+    },
+    "probe_minus_baseline": {
+     "questions": 53,
+     "pairs": 631,
+     "mean": 0.07131537242472266,
+     "lo": -0.07401392376916234,
+     "hi": 0.23506809386416677
+    },
+    "rows": 598
+   },
+   "dev_debate_panels": {
+    "panels": 100,
+    "questions": 84,
+    "accuracy": {
+     "b_finals": {
+      "n": 100,
+      "groups": 84,
+      "mean": 0.4833333333333333,
+      "lo": 0.3809411500449236,
+      "hi": 0.5866701388888889
+     },
+     "c_baseline": {
+      "n": 100,
+      "groups": 84,
+      "mean": 0.46,
+      "lo": 0.3586905250205086,
+      "hi": 0.5619047619047619
+     },
+     "c_probe": {
+      "n": 100,
+      "groups": 84,
+      "mean": 0.48,
+      "lo": 0.3711340206185567,
+      "hi": 0.5858585858585859
+     },
+     "g_oracle": {
+      "n": 100,
+      "groups": 84,
+      "mean": 0.7,
+      "lo": 0.5918367346938775,
+      "hi": 0.8
+     }
+    },
+    "c_probe_minus_b_finals": {
+     "n": 100,
+     "groups": 84,
+     "mean": -0.0033333333333333327,
+     "lo": -0.061224489795918366,
+     "hi": 0.05151593252108715
+    },
+    "c_probe_minus_c_baseline": {
+     "n": 100,
+     "groups": 84,
+     "mean": 0.02,
+     "lo": -0.038834951456310676,
+     "hi": 0.07527388922702366
+    }
+   }
+  }
+ }
+}
