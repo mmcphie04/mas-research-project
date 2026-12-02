@@ -1,0 +1,128 @@
+\section{Introduction}
+\label{sec:intro}
+
+A simple way to get a better answer out of a language model is to ask it more than once.
+Sample several answers and take the most common one, and accuracy usually goes up
+\citep{wang2023selfconsistency}. A more ambitious version of the same idea is
+\emph{multi-agent debate} \citep{du2024debate}: several copies of a model each answer a
+question, then read one another's answers and reasoning, and revise. The intuition is appealing.
+If one agent made an arithmetic slip, another might catch it; if one agent found the key insight,
+it might persuade the rest. Debate promises something voting cannot: agents that \emph{improve}
+each other's answers instead of merely counting them.
+
+I began this independent study wanting to look underneath that promise. When an agent in a
+debate changes its mind, is it being persuaded by a good argument, or simply going along with
+the crowd? And does the model ``know,'' somewhere inside, whether the change was a good one,
+even if it does not say so? These questions turned out to be harder to answer cleanly than I
+expected, and each answer I found pointed to a deeper question. Over the semester, the project
+grew into a sequence of related investigations, each building on the last. Looking back, they
+follow a single thread:
+
+\begin{quote}
+\emph{Where does a group of language models hold information about the right answer, and what
+can make use of it?}
+\end{quote}
+
+I followed that thread through four levels, which give this report its structure.
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{In the votes.} A group's answers contain less independent evidence than their
+  number suggests, because copies of the same model tend to make the \emph{same} mistakes
+  (\cref{sec:shared-errors}).
+  \item \textbf{In the revisions.} Debate does move answers around, but agents mostly decide
+  what to do while reading their peers, and helpful and harmful changes roughly balance
+  (\cref{sec:changing-minds}).
+  \item \textbf{In a judge.} A model's stated confidence mostly tracks how hard a question is
+  rather than which answer is right, and early attempts to read the model's activations mostly
+  recovered what its peers had said. A model that \emph{reasons} before answering, however,
+  turns out to be a much better judge of answers than a producer of them
+  (\cref{sec:early-probes,sec:verifiers}).
+  \item \textbf{Inside the model.} After a reasoning model thinks through a question, its
+  activations carry information about whether its answer is right that does not show up in
+  anything it says (\cref{sec:inside}).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig01_glance}
+  \caption{\textbf{Four results at a glance.}
+  \textbf{(a)}~Sampling more answers from Gemma-3-12B barely improves the majority vote (green),
+  even though the right answer is often among the votes (dark gray). If the model's mistakes
+  were independent, the vote would climb toward the dashed line. They are not: wrong answers
+  tend to be the \emph{same} wrong answer (\cref{sec:shared-errors}).
+  \textbf{(b)}~When an agent changes its answer after reading other agents, its new answer can
+  already be read out from the model before it has written anything (blue). When it reconsiders
+  on its own, the new answer forms gradually as it writes (orange) (\cref{sec:changing-minds}).
+  \textbf{(c)}~Qwen3-8B with thinking enabled picks the right answer from a set of candidates
+  far more often than it produces the right answer itself, on the questions where the
+  candidates disagree (\cref{sec:verifiers}).
+  \textbf{(d)}~On disputed three-agent panels of Qwen3-8B with thinking enabled, letting a simple
+  probe of the model's activations pick the panel's answer beats voting, before or after the
+  debate, and beats weighting votes by the agents' stated confidence
+  (\cref{sec:inside}). Error bars are 95\% confidence intervals from resampling questions.}
+  \label{fig:glance}
+\end{figure}
+
+\paragraph{Headline results.}
+\Cref{fig:glance} summarizes the main findings, one per level.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{After reasoning, the model knows more than it says.}
+  This is the result I am most excited about. In Qwen3-8B with its ``thinking'' mode on, a
+  linear probe reading the model's activations at the moment it is about to state its final
+  answer ranks right answers above wrong ones (for the same question) with an AUROC of 0.64.
+  Every signal visible from the outside at that same moment, including the model's stated
+  confidence, its answer probabilities, the length of its reasoning, and whether it went along
+  with its peers, together reach only 0.55. The extra signal is there for every one of the seven
+  probe designs I tried, it holds up on questions the probe never saw, and it appears only
+  \emph{after} reasoning. Used to pick which answer a three-agent panel should go with, the probe
+  raises accuracy on disputed questions from 40\% (the vote after debate) to 46\%; weighting votes
+  by stated confidence does nothing.
+
+  \item \textbf{A reasoning model is a better verifier than generator.}
+  Shown several candidate answers, Qwen3-8B with thinking picks the correct one 10 points more
+  often than it gets the question right on its own. Choosing among its own sampled answers is
+  the one strategy I found that beats the model's own majority vote at equal compute, and
+  reasoning choosers beat a plain vote over the same candidates by 3--4 points.
+
+  \item \textbf{Debating agents decide while reading.}
+  Of the answers that agents change during a debate, 77\% can already be read out from the model
+  before the agent has written a single word of its revision, compared with 15\% when the agent
+  reconsiders alone. With thinking on, the reasoning trace mostly elaborates a choice that was
+  made while reading, and which peer was shown last measurably sways that choice.
+
+  \item \textbf{Copies of one model share their mistakes.}
+  Ten answers sampled from Gemma-3-12B carry about as much independent evidence as 1.4 truly
+  independent votes; when two of its answers are both wrong, they are the same wrong answer about 60\% of
+  the time. This is why debating copies of a model behaves much like voting, and why different
+  model families, which share mistakes about half as often, are a promising way to build better
+  panels.
+\end{itemize}
+
+\paragraph{How this report is organized.}
+Because this is an independent-study report, I have tried to give a window into how the
+investigation actually unfolded, not only where it ended up. The results are presented as a
+logical sequence rather than in strict chronological order, but each section opens with the
+question it set out to answer and why the previous section led there, and closes with a short
+``What I learned'' note about the substance and the method. I have left out most operational
+details (infrastructure, failed runs, and many minor variants), keeping only the detours that
+changed how I think about the problem.
+
+\Cref{sec:background} introduces the ideas a reader outside this area needs: voting, debate,
+reasoning models, and probes of a model's internal activations, along with the one statistic
+I lean on throughout. \Cref{sec:setup} describes the models, the benchmark, and the debate
+protocol. The investigations themselves are grouped in three parts. \textbf{Part~I} asks what a
+debate actually does (\cref{sec:shared-errors,sec:changing-minds}). \textbf{Part~II} searches
+for a better judge of answers, first in the model's own outputs and early probes
+(\cref{sec:early-probes}) and then in a reasoning model acting as a verifier
+(\cref{sec:verifiers}). \textbf{Part~III} returns to my original question with everything I had
+learned, and looks inside a reasoning model (\cref{sec:inside}). I close with directions for
+future work (\cref{sec:next}) and some reflections on the research process
+(\cref{sec:reflections}).
+
+\paragraph{Scope.}
+All experiments use multiple-choice questions from MMLU-Pro \citep{wang2024mmlupro} and open-weight models small enough to run on a single GPU: Gemma-3-12B
+\citep{gemma3} and Qwen3-8B \citep{qwen3}, the latter with its reasoning mode switched on or off.
+This area moved quickly during the semester, and several papers appeared that study related
+questions with different models and setups; I point to them throughout, noting where their
+findings line up with mine and where the setups differ.

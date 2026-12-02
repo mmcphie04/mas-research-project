@@ -1,0 +1,21 @@
+\begin{abstract}
+\noindent
+When several language models answer the same question and then read and respond to one another,
+a process called \emph{multi-agent debate}, does the group get closer to the truth? This report
+follows that question through a semester of progressively deeper investigations, organized
+around one thread: \emph{where does a group of models hold information about the right answer,
+and what can make use of it?} Working with open-weight models of 8--12 billion parameters on
+the MMLU-Pro benchmark, I find four things. First, copies of one model make strongly
+\emph{shared} mistakes, so ten sampled answers carry roughly the evidence of 1.4 independent
+votes, and a debate among copies does about as well as a simple vote. Second, debating agents
+largely make up their minds while \emph{reading} their peers, before writing a word of
+justification. Third, a reasoning model is a better \emph{judge} of answers than a producer of
+them: asked to choose among candidates, it picks the correct one 10 points more often than it
+answers correctly on its own. Fourth, and most interesting, after a reasoning model has thought
+through a question, its internal activations carry information about whether its answer is right
+that is not visible in anything it outputs, including its stated confidence and whether it
+agreed with its peers. A simple linear probe on these activations ranks right answers above
+wrong ones far better than every outside signal, and using it to pick each panel's answer
+raises accuracy on disputed questions from 40\% to 46\%. Along the way I describe what I tried,
+what did not work, and the methodological lessons that made the final results possible.
+\end{abstract}
