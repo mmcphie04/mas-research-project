@@ -63,7 +63,7 @@ def test_adaptive_choosing_mechanics(tmp_path):
         assert G.main(["--task", "choose", "--arm", arm, *base]) == 0
     assert X.main(["--root", str(tmp_path), "--job", "x", "--out", str(tmp_path / "o")]) == 0
     r = json.loads((tmp_path / "o" / "expa_adaptive.json").read_text())["arms"]
-    for arm, v in r.items():
+    for v in r.values():
         k = v["pool_size"]
         sw = v["sweep"]
         assert sw["0"]["share_called"] == 0 and sw["0"]["minus_pool_vote"]["mean"] == 0
