@@ -70,8 +70,9 @@ def main() -> int:
         auroc = {"probe": {"within_question_auroc": S.wq_boot(probe[md], y, g), "ordinary_auroc": S.auroc(probe[md], y)},
                  "output+peer baseline": {"within_question_auroc": S.wq_boot(base[md], y, g), "ordinary_auroc": S.auroc(base[md], y)},
                  "probe_minus_baseline": S.wq_boot(probe[md], y, g, base=base[md]), "rows": int(md.sum())}
-        deb = dd[dd._part.str.startswith(f"b_{mode}_debate__dev")]
-        p = V.panel_rules(deb, {"probe": probe, "baseline": base})
+        sel = dd._part.str.startswith(f"b_{mode}_debate__dev").to_numpy()
+        deb = dd[sel].reset_index(drop=True)  # panel_rules indexes score arrays by row position
+        p = V.panel_rules(deb, {"probe": probe[sel], "baseline": base[sel]})
         q = p.question_id.to_numpy()
         panels = {"panels": len(p), "questions": int(len(np.unique(q))),
                   "accuracy": {"b_finals": boot_groups(p.b_finals, q), "c_baseline": boot_groups(p["c_answer_level:baseline"], q),
