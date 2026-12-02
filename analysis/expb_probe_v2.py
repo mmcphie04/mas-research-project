@@ -52,9 +52,11 @@ NPC = 512
 
 
 # ----------------------------------------------------------------------------- data
-def load(root: Path, job: str, mode: str, assign: dict) -> tuple[pd.DataFrame, dict]:
+def load(root: Path, job: str, mode: str, assign: dict, split: str = "heldout") -> tuple[pd.DataFrame, dict]:
+    """``split``: "heldout" (the launch-5 parts; the default) or "dev" (the development pilot parts, whose
+    readouts hold [A, B] only -- R reads as NaN there)."""
     calls = A.read_calls(root, job)
-    parts = sorted(p for p in set(calls.part) if p.startswith(f"b_{mode}_") and p.endswith("_ro") and "__heldout_" in p)
+    parts = sorted(p for p in set(calls.part) if p.startswith(f"b_{mode}_") and p.endswith("_ro") and f"__{split}_" in p)
     cols = ["request_id", "question_id", "mode", "n_options", "answer", "parsed", "meta_arm", "meta_before", "meta_gold",
             "thinking_tokens", "answer_tokens", "confidence", "meta_triple", "agent", "meta_shown_answers"]
     rows, files = [], []
@@ -66,7 +68,7 @@ def load(root: Path, job: str, mode: str, assign: dict) -> tuple[pd.DataFrame, d
                 rows.append(ro.merge(gen, on="request_id", how="left"))
                 files.append((d / "acts.npy", len(ro)))
     df = pd.concat(rows, ignore_index=True)
-    assert (df.question_id.map(assign) == "heldout").all() and (df["mode"] == mode).all()
+    assert (df.question_id.map(assign) == split).all() and (df["mode"] == mode).all()
     acts = Acts(files)
     blocks = {(pos, layer): acts.slice(S.POS[pos], li) for pos in ("B", "R") for li, layer in enumerate(LAYERS)}
     df["unit"] = df._part + "|" + df.question_id + "|" + df.meta_triple.astype(str)
