@@ -229,3 +229,5 @@ down (~09:50); the runtime job was unaffected, but nothing would have stopped an
 | time | event |
 |---|---|
 | 08:51 | fetch-first backups and rerun plan committed (`8c47b8c`); `launch_qt10_rerun.sh` started (session `lq10r`): A100 request every 12 min until 18:00; laptop on AC, sleep off |
+| 08:54–10:37 | seven A100 requests refused; session `lq10r` granted on the 8th (A100-SXM4-40GB); setup at `8c47b8c`; locked vLLM setup 3 min (lock matched exactly); engine check passed; staging 74 chunks (Qwen-thinking bank + A1_qt10 c000–c003) in 283 s; launched 10:48; supervisor with batched fetch-first backups (hard stop 21.41, compute stop 23.41) |
+| 10:48–11:22 | prompt gate 13 s; qwen step 1,744 s (c004–c006 only, exit 0); backups kept up (batched); job exited; local archive verified; **runtime stopped** 11:19:48; Drive verified; **nothing incomplete**. Balance 25.89: rerun **5.52 units** of 10. c000–c003 byte-identical to the recorded hashes; provenance in `artifacts/expab/ops/a1_qt10_chunk_provenance.json`. On-battery sleep restored to 120 min |

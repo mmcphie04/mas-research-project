@@ -1,0 +1,70 @@
+{
+ "arm": "A1_qt10",
+ "part": "choose_A1_qt10__heldout",
+ "note": "The arm's 7 chunks come from TWO sessions, both on an A100-SXM4-40GB with the same locked vLLM environment (lock matched exactly), the engine check passed, the same protocol and per-request seeds. c000-c003 are byte-identical before and after the rerun (artifacts/expab/ops/a1_qt10_c000-c003_sha256.json).",
+ "sessions": {
+  "lcomb": {
+   "code": "681fb4f",
+   "window": "2026-12-02 00:53-02:18 EST",
+   "chunks": [
+    "c000",
+    "c001",
+    "c002",
+    "c003"
+   ]
+  },
+  "lq10r": {
+   "code": "8c47b8c",
+   "window": "2026-12-02 10:48-11:19 EST",
+   "chunks": [
+    "c004",
+    "c005",
+    "c006"
+   ]
+  }
+ },
+ "chunks": {
+  "c000": {
+   "session": "lcomb",
+   "timestamp_end_utc": "2026-12-02T06:07:25+0000",
+   "max_model_len": 32768,
+   "questions": 150
+  },
+  "c001": {
+   "session": "lcomb",
+   "timestamp_end_utc": "2026-12-02T06:19:19+0000",
+   "max_model_len": 32768,
+   "questions": 150
+  },
+  "c002": {
+   "session": "lcomb",
+   "timestamp_end_utc": "2026-12-02T06:30:40+0000",
+   "max_model_len": 32768,
+   "questions": 150
+  },
+  "c003": {
+   "session": "lcomb",
+   "timestamp_end_utc": "2026-12-02T06:45:18+0000",
+   "max_model_len": 32768,
+   "questions": 150
+  },
+  "c004": {
+   "session": "lq10r",
+   "timestamp_end_utc": "2026-12-02T16:01:00+0000",
+   "max_model_len": 32768,
+   "questions": 150
+  },
+  "c005": {
+   "session": "lq10r",
+   "timestamp_end_utc": "2026-12-02T16:08:37+0000",
+   "max_model_len": 32768,
+   "questions": 150
+  },
+  "c006": {
+   "session": "lq10r",
+   "timestamp_end_utc": "2026-12-02T16:17:15+0000",
+   "max_model_len": 32768,
+   "questions": 83
+  }
+ }
+}

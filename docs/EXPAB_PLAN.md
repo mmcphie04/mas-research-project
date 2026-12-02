@@ -916,3 +916,12 @@ during the final fetch, the supervisor stopped the runtime with c004–c006 not 
 
 **If it completes:** `expa_followup.py` runs once, as committed, and A1_qt10 is added to the frontier
 figure.
+
+**A1_qt10 rerun result (2026-12-02).** c004–c006 ran in session `lq10r`. The arm is complete: 7 of 7
+chunks.
+
+- c000–c003 are byte-identical to the hashes recorded before the rerun.
+- The chunks come from two sessions (`a1_qt10_chunk_provenance.json`).
+- `expa_followup.py` ran once (`artifacts/expab/analysis/expa_followup_qt10.json`). A1_qt5
+  recomputed alongside it reproduces the committed analysis exactly.
+- A1_qt10 is added to the frontier figure (figure A3), marked as the follow-up.

@@ -92,6 +92,7 @@ Self-voting curves: exact expected plurality accuracy of n of the mode's bank sa
 | Think-to-choose: Qwen (5 non-thinking) | 2.411 | 0.6853 [0.6682, 0.7021] |
 | Think-to-choose: Qwen (10 non-thinking) | 3.196 | 0.6932 [0.6763, 0.7100] |
 | Cross-family choose (5 Gemma + 5 Qwen) | 4.917 | 0.7085 [0.6919, 0.7247] |
+| Self-choose: Qwen-think (10) — pre-registered follow-up (`expa_followup_qt10.json`) | 6.708 | 0.7225 [0.7059, 0.7389] |
 
 Draft caption: *Experiment A (held-out). Lines (Vote over n samples): each model voting with itself — exact expected plurality accuracy of 1–10 of its own samples (all subsets), plotted at n times its measured GPU-seconds per sample (no intervals). Points: chooser arms at their mean measured GPU-seconds per question (the pool's samples plus three chooser calls when the pool disagrees), with 95% question-bootstrap intervals; color = chooser model, shape = whose samples it picks among. Arms to the right of their chooser's curve are compared with the curve's end value in figure A1(b). Self-choose: Qwen-think (10) (italic label) is a pre-registered follow-up, run after the main analysis and outside its headline rule.*
 

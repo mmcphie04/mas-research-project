@@ -1,0 +1,1 @@
+{"vllm": "0.33.0", "torch": "2.14.0+cu130", "cuda": "13.0", "cuda_available": true, "transformers": "5.20.2", "pandas": "3.1.1", "lock": "vllm-0.33.0-launch4b.lock.txt", "lock_mismatches": {}, "python": "3.13.16", "flashinfer_kernels": "installed", "system_env_torch_transformers": "2.14.1+cu130 5.17.0"}
