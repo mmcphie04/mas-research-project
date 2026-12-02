@@ -236,3 +236,38 @@ def test_generation_jobs_are_backed_up_verified_and_stopped(tmp_path):
     out = sup.run()
     assert out["local_verified"] and r.stopped and out["incomplete"] == {}
     assert len(GA.read_rows(tmp_path / "laptop", "g")) == 60
+
+
+def test_batched_prepare_sends_everything_in_one_archive(setup):
+    from mad import cli_backup as B
+
+    remote, dest, work = setup
+    one = B.prepare(remote.out_root, "j", remote.state_dir, max_mb=1000)
+    dirs = [n for n, v in one["items"].items() if v["type"] == "dir"]
+    assert len({B.chunk_of(n) for n in dirs} - {None}) > 1  # several chunks in one archive
+    (remote.state_dir / "pending.json").unlink()
+    small = B.prepare(remote.out_root, "j", remote.state_dir, max_mb=1e-6)
+    assert len(small["items"]) == 1  # the size cap still sends at least one item
+
+
+def test_compute_stop_line_stops_the_job_and_fetches_everything_first(setup):
+    remote, dest, _ = setup
+    remote.alive = True
+    killed = []
+    remote.kill_job = lambda: (killed.append(1), setattr(remote, "alive", False))
+    # 101.5 <= 100 + 2: compute stop; the fetch then runs while the balance stays above the hard stop
+    sup, calls = make(setup, [101.5] + [101.4] * 50, fetch_margin=2.0)
+    out = sup.run()
+    assert killed and out["reason"].startswith("compute stop line") and out["local_verified"] and out["runtime_stopped"]
+    assert out["incomplete"] == {}
+
+
+def test_hard_stop_applies_once_the_margin_is_used(setup):
+    remote, dest, _ = setup
+    remote.alive = True
+    remote.kill_job = lambda: None
+    sup, calls = make(setup, [101.5, 99.9, 99.9, 99.9], fetch_margin=2.0)
+    out = sup.run()
+    assert out["runtime_stopped"] and not out["local_verified"]
+    ev = [json.loads(x)["event"] for x in (dest / "events.jsonl").read_text().splitlines()]
+    assert "compute_stop_line" in ev and "stop_line_during_final_backup" in ev

@@ -157,3 +157,31 @@ def test_panel_effect_is_paired_on_shared_panels(tmp_path):
     assert c["n"] == 8
     assert abs(c["mean"] - (pa["qwen_nt debate"]["after"]["mean"] - pa["qwen_nt alone (shared panels)"]["after"]["mean"])) < 1e-12
     assert set(r["agent_rates"]["qwen_nt debate"]) == {"helpful", "harmful"}
+
+
+def test_rerun_of_missing_chooser_chunks_only(tmp_path):
+    """The A1_qt10 recovery: chunks lost before backup are rerun alone; the earlier chunks are never
+    touched and the rerun's requests (ids, seeds) equal the original run's."""
+    import hashlib
+    import shutil
+
+    G = _gen()
+    base = ["--out-root", str(tmp_path), "--job", "x", "--engine", "stub", "--limit", "60"]
+    assert G.main(["--task", "bank", "--mode", "qwen_t", "--split", "heldout", *base, "--chunk", "20"]) == 0
+    args = ["--task", "choose", "--arm", "A1_qt10", "--split", "heldout", *base, "--chunk", "4"]
+    assert G.main(args) == 0
+    dirs = sorted(tmp_path.glob("x-choose_A1_qt10__heldout-c*"))
+    assert len(dirs) >= 3
+    keep, lost = dirs[:-2], dirs[-2:]
+    h = {d.name: {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in d.iterdir()} for d in keep}
+    orig = {d.name: A.read_rows(tmp_path, "x", "choose_A1_qt10__heldout").pipe(lambda r: r[r.request_id.notna()]) for d in lost}
+    before = A.read_rows(tmp_path, "x", "choose_A1_qt10__heldout")
+    for d in lost:
+        shutil.rmtree(d)
+    assert G.main(args) == 0
+    assert {d.name: {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in d.iterdir()} for d in keep} == h
+    after = A.read_rows(tmp_path, "x", "choose_A1_qt10__heldout")
+    assert sorted(after.request_id) == sorted(before.request_id)
+    m = before.merge(after, on="request_id", suffixes=("_a", "_b"))
+    assert (m.seed_a == m.seed_b).all() if "seed_a" in m else True
+    assert orig  # lost chunks existed

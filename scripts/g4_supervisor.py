@@ -18,6 +18,13 @@ Each cycle (every --poll seconds):
    is not yet backed up is lost, which is logged; an idle runtime burning units is not allowed.
 4. --max-failures consecutive failed cycles (CLI unreachable): stop the runtime.
 
+Fetch priority (2026-12-02, after the overnight session lost three finished chunks): with
+--fetch-margin M the COMPUTE stop line is --stop-balance + M. At or below it the job is stopped on
+the runtime and everything is fetched (batched archives, retried); the HARD stop (--stop-balance)
+applies only once that fetch completes or the margin is used up. When the job exits by itself the
+same fetch runs first. With --batch-mb, every sync sends one archive of everything finished and not
+yet received (up to that size) instead of one chunk per prepare / download / acknowledge cycle.
+
 Never reads answers or correctness: the only job files it opens are the status and job records.
 Writes one JSON line per event to --events (default <dest>/supervisor-events.jsonl).
 """
@@ -75,7 +82,7 @@ def incomplete(dest: Path, job: str) -> dict:
 class Supervisor:
     def __init__(self, remote, job, dest, work, *, stop_balance, wind_down=1.0, poll=240, max_failures=8,
                  balance=colab_balance, offdevice=offdevice, sleep=time.sleep, log=print, events=None,
-                 final_seconds=1800, verify=None, incomplete_fn=None):
+                 final_seconds=1800, verify=None, incomplete_fn=None, fetch_margin=0.0):
         self.remote, self.job, self.dest, self.work = remote, job, Path(dest), Path(work)
         # run_experiment jobs by default; generation jobs (Experiments A/B, judge confirmation) pass
         # mad.gen.archive.verify_job / incomplete
@@ -84,6 +91,7 @@ class Supervisor:
         self.balance, self.offdevice, self.sleep, self.log = balance, offdevice, sleep, log
         self.events = Path(events) if events else None
         self.final_seconds = final_seconds
+        self.fetch_margin = fetch_margin
         self.offdevice_ok: bool | None = None
 
     def event(self, kind, **kw):
@@ -159,6 +167,14 @@ class Supervisor:
                 if bal <= self.stop_balance:
                     self.event("stop_line", balance=bal)
                     return self.finish("stop line reached", sync=False)
+                if self.fetch_margin and bal <= self.stop_balance + self.fetch_margin:
+                    self.event("compute_stop_line", balance=bal, hard_stop=self.stop_balance)
+                    try:
+                        self.remote.kill_job()
+                        self.event("job_stopped_for_fetch")
+                    except Exception as exc:  # noqa: BLE001 -- fetch anyway; the hard stop still applies
+                        self.event("job_stop_failed", error=str(exc)[:300])
+                    return self.finish("compute stop line (fetch, then stop)")
                 if bal <= self.stop_balance + self.wind_down:
                     self.event("wind_down", balance=bal)
                     return self.finish("stop line approaching (wind-down)")
@@ -203,6 +219,10 @@ def main(argv=None) -> int:
     ap.add_argument("--poll", type=int, default=240)
     ap.add_argument("--max-failures", type=int, default=8)
     ap.add_argument("--offdevice-set", default="main250", help="scripts/offdevice_backup.py set holding --dest")
+    ap.add_argument("--fetch-margin", type=float, default=0.0,
+                    help="units kept above --stop-balance for fetching everything before the hard stop")
+    ap.add_argument("--batch-mb", type=float, default=None,
+                    help="batched backups: one archive of everything finished per sync, up to this size")
     ap.add_argument("--kind", default="experiment", choices=["experiment", "gen"],
                     help="gen: a mad.gen job (chunk hashes and the job record's expected chunks)")
     a = ap.parse_args(argv)
@@ -211,8 +231,10 @@ def main(argv=None) -> int:
     def log(msg):
         print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
-    sup = Supervisor(ColabRemote(a.session, a.code_dir, a.remote_root, a.state_dir, a.job), a.job, dest,
-                     dest / ".backup-work", stop_balance=a.stop_balance, wind_down=a.wind_down, poll=a.poll,
+    remote = ColabRemote(a.session, a.code_dir, a.remote_root, a.state_dir, a.job,
+                         per_chunk=a.batch_mb is None, max_mb=a.batch_mb)
+    sup = Supervisor(remote, a.job, dest, dest / ".backup-work", stop_balance=a.stop_balance, wind_down=a.wind_down,
+                     fetch_margin=a.fetch_margin, poll=a.poll,
                      max_failures=a.max_failures, log=log, offdevice=lambda: offdevice(a.offdevice_set),
                      events=dest / ("supervisor-events.jsonl" if a.job == "main250" else f"supervisor-{a.job}-events.jsonl"),
                      **({"verify": GA.verify_job, "incomplete_fn": GA.incomplete} if a.kind == "gen" else {}))

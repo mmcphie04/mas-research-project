@@ -1,0 +1,22 @@
+{
+ "note": "A1_qt10 rerun of chunks c004-c006 only (approved 2026-12-02): same locked environment, engine check first, same protocol and per-request seeds; c000-c003 (session lcomb) are staged complete, so gen_run skips them and runs only the missing chunks. Cap 10; compute stop line 2 units above the hard stop; batched fetch-first backups.",
+ "steps": [
+  {
+   "name": "prompt_check",
+   "env": "vllm",
+   "script": "prompt_check.py",
+   "args": []
+  },
+  {
+   "name": "qwen",
+   "env": "vllm",
+   "script": "multi_step.py",
+   "args": [
+    "--module",
+    "gen_run",
+    "--steps",
+    "[[\"--task\", \"choose\", \"--arm\", \"A1_qt10\", \"--set\", \"all\", \"--split\", \"heldout\", \"--chunk\", \"150\"]]"
+   ]
+  }
+ ]
+}

@@ -67,7 +67,7 @@ def chunk_of(name: str) -> str | None:
     return tail if re.fullmatch(r"c\d{3,}", tail) else None
 
 
-def prepare(out_root, prefix: str, state_dir, per_chunk: bool = False) -> dict:
+def prepare(out_root, prefix: str, state_dir, per_chunk: bool = False, max_mb: float | None = None) -> dict:
     """The batch to send: the pending one if unacknowledged, else everything not yet acknowledged.
     Returns the manifest ({} items when there is nothing to send).
 
@@ -75,7 +75,11 @@ def prepare(out_root, prefix: str, state_dir, per_chunk: bool = False) -> dict:
     unacknowledged: round 0 and every condition, ~0.4 GB in main250) plus the job's small files,
     so a backlog is fetched chunk by chunk, never as one large tar. A pending batch spanning
     several chunks (packed without ``per_chunk``) is discarded and repacked; only its tar goes --
-    the directories it held are untouched and still unacknowledged."""
+    the directories it held are untouched and still unacknowledged.
+
+    ``max_mb`` (batched mode, 2026-12-02): everything not yet acknowledged goes in ONE archive, up to
+    about ``max_mb`` (at least one item), so a backlog of small chunks comes back in a few transfers
+    instead of one chunk per prepare / download / acknowledge cycle."""
     out_root, state_dir = Path(out_root), Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     pending = state_dir / "pending.json"
@@ -102,6 +106,15 @@ def prepare(out_root, prefix: str, state_dir, per_chunk: bool = False) -> dict:
     if per_chunk:
         tags = sorted({chunk_of(p.name) for p, _ in todo if p.is_dir() and chunk_of(p.name)})
         todo = [(p, s) for p, s in todo if not p.is_dir() or chunk_of(p.name) in (tags[:1] or [None])]
+    elif max_mb is not None:
+        kept, total = [], 0
+        for p, st in todo:
+            size = sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else p.stat().st_size
+            if kept and total + size > max_mb * 1e6:
+                continue  # left for the next archive
+            kept.append((p, st))
+            total += size
+        todo = kept
     items = {}
     for p, stamp in todo:  # file checksums only for what is sent
         files = ({str(f.relative_to(out_root)): _sha(f) for f in sorted(p.rglob("*")) if f.is_file()}

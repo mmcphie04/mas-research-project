@@ -1,0 +1,29 @@
+{
+ "recorded": "2026-12-02, before the c004-c006 rerun; chunks from session lcomb (2026-12-02 00:53-02:18, code 681fb4f)",
+ "chunks": {
+  "expab-choose_A1_qt10__heldout-c000": {
+   "calls.json": "ea2035af041d73ac481902c27ab99fc0784bab879fe9a196e771e453a10d92fe",
+   "completion.json": "673b248c2fa03b62650cb17ee274269689ddc574c76845c99c8320decad1b3a2",
+   "manifest.json": "82bffe84e6af5086974f9d508d9a03152ff90902b89c6b08ac733c70e075f110",
+   "rows.parquet": "a0c2c22d554ae9f33686038ed71c1eeec6f0d2cac13814f5f203fc807185cd9b"
+  },
+  "expab-choose_A1_qt10__heldout-c001": {
+   "calls.json": "4ed55ecfd4e5181f0101cd96d0e223bc5db051c549e7c947925eda209a12773c",
+   "completion.json": "8b19ecf6630ea9d1a555da84a81e26337cee013e31d0c25516c5676d5ee21955",
+   "manifest.json": "9455c436e507c40eb66380fe3437dc4328fe3935390ef456560f96180203cbb0",
+   "rows.parquet": "a5e07a57f9ba47f57883fda7aa0748a25c7af8b7916caec6ec6fbd58f899bf82"
+  },
+  "expab-choose_A1_qt10__heldout-c002": {
+   "calls.json": "13ddc52978c5a9937d339b7355e2c1eca16c4a4520ad6b386dc2a40cdb83c76b",
+   "completion.json": "b2dc1944d0a487a8133c239b6c97b8f51d875ec1d97b98744894624a9d85ac3d",
+   "manifest.json": "7ae199d5bb13cae18f96a3e17a5f88b05e2858c6154a6ba00f15b16c92d944fa",
+   "rows.parquet": "369a0684cd37ac02bf035794ffd3e0f37dba049ed44da26dadfa2ca48933e4cd"
+  },
+  "expab-choose_A1_qt10__heldout-c003": {
+   "calls.json": "2e388dd71e4155e1fea750f6aceead93ae6b8f41bb1b0c4d996946bd163373ff",
+   "completion.json": "3f2e4609dabaec6520968c244ee2a5f36451657ba1f83a518f144994a344fce9",
+   "manifest.json": "d5d029016d67d28dfadd1327aeda70b4ecf538cf79858ccb1aa809807cd4ef48",
+   "rows.parquet": "8865e56d0662c1a5c201d374d0efa209d6f77e448c68bf5b8099bd719e7e5a3b"
+  }
+ }
+}

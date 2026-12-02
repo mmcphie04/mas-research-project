@@ -32,9 +32,9 @@ MARK = "<<<BACKUP_JSON>>>"
 
 
 class ColabRemote(B.Remote):
-    def __init__(self, session, code_dir, remote_root, state_dir, job, per_chunk=True):
+    def __init__(self, session, code_dir, remote_root, state_dir, job, per_chunk=True, max_mb=None):
         self.session, self.code_dir, self.root, self.state_dir, self.job = session, code_dir, remote_root, state_dir, job
-        self.per_chunk = per_chunk
+        self.per_chunk, self.max_mb = per_chunk, max_mb
 
     def _colab(self, *args, timeout=600) -> str:
         """One CLI call. A hung call (seen live: the CLI waited on output indefinitely) becomes
@@ -107,9 +107,18 @@ class ColabRemote(B.Remote):
         return bool(self._exec(body, timeout=150))
 
     def prepare(self, prefix):
-        call = f"B.prepare({self.root!r}, {prefix!r}, {self.state_dir!r}" + (", per_chunk=True)" if self.per_chunk else ")")
+        call = f"B.prepare({self.root!r}, {prefix!r}, {self.state_dir!r}" + (
+            ", per_chunk=True)" if self.per_chunk else (f", max_mb={self.max_mb!r})" if self.max_mb else ")"))
         return self._exec(f"print({MARK!r} + json.dumps({call}))",
                           timeout=900)
+
+    def kill_job(self):
+        """Stop the job on the runtime (its whole process group: gen_session and every step's
+        children), so a compute stop line frees the margin for fetching. Idempotent."""
+        body = (f"import os, signal, time\npid = int(open({self.root + '/' + self.job + '.pid'!r}).read())\n"
+                f"try:\n    os.killpg(pid, signal.SIGTERM)\n    time.sleep(20)\n    os.killpg(pid, signal.SIGKILL)\n"
+                f"except ProcessLookupError:\n    pass\nprint({MARK!r} + json.dumps(True))")
+        return self._exec(body, timeout=200)
 
     def stop(self):
         self._colab("stop", "-s", self.session, timeout=300)

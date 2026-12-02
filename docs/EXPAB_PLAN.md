@@ -880,3 +880,39 @@ session.
   | helpful vs harmful | R L14: 0.514 [0.452, 0.577] | R L22: 0.556 [0.487, 0.622] |
 
   Development had only 108–128 helpful-vs-harmful rows.
+
+## A1_qt10: rerun of the lost chunks c004–c006 (approved 2026-12-02)
+
+**What happened overnight.** All 7 chunks finished on the runtime. Backups lagged behind:
+repeated `colab exec` timeouts, and only one chunk per sync. When the balance reached the stop line
+during the final fetch, the supervisor stopped the runtime with c004–c006 not yet fetched.
+
+**Fixes** (tested on the fake runtime):
+
+- **Batched backups:** `--batch-mb 200`. Each sync sends one archive of everything finished and not
+  yet received, instead of one chunk per prepare / download / acknowledge cycle.
+- **Fetch first:** `--fetch-margin 2`. The compute stop line is 2 units above the hard stop. At or
+  below it, the job is stopped on the runtime (`kill_job`, its whole process group) and everything
+  is fetched, with retries. When the job exits by itself, the same fetch runs first. The hard stop
+  (`--stop-balance`) applies only once the fetch completes or the margin is used.
+
+**Rerun** (`artifacts/expab/ops/launch_qt10_rerun.sh`, plan `launch_qt10_rerun_session.json`):
+
+- Same locked environment and engine check (failure → runtime stopped, full output kept).
+- Same protocol and per-request seeds.
+- Chunks c000–c003 are staged complete, so `gen_run` runs only c004–c006. A stub test confirms
+  that only the missing chunks are regenerated, with identical request ids and seeds, and that the
+  kept chunks are untouched.
+- **Cap 10:** hard stop 31.41 − 10 = 21.41, compute stop 23.41.
+- **GPU cutoff:** today 18:00. If no A100 by then, A1_qt10 stays partial and unanalysed.
+
+**Provenance:**
+
+- The SHA-256 of every file in c000–c003 is recorded before the rerun
+  (`artifacts/expab/ops/a1_qt10_c000-c003_sha256.json`) and is checked afterwards.
+- The arm's chunks come from **two sessions**: c000–c003 from `lcomb` (2026-12-02 00:53–02:18, code
+  `681fb4f`), and c004–c006 from the rerun. Both use the same locked environment, protocol and
+  seeds. This is recorded in `artifacts/expab/ops/a1_qt10_chunk_provenance.json` after the rerun.
+
+**If it completes:** `expa_followup.py` runs once, as committed, and A1_qt10 is added to the frontier
+figure.
