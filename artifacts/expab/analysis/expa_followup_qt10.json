@@ -1,0 +1,19 @@
+{
+ "label": "PRE-REGISTERED FOLLOW-UP (outside the original headline rule)",
+ "arm": "A1_qt10",
+ "spec": [
+  "qwen_t",
+  [
+   [
+    "qwen_t",
+    10
+   ]
+  ]
+ ],
+ "completion": {
+  "status": "partial",
+  "chunks_done": 4,
+  "chunks_expected": 7
+ },
+ "question_ids_sha256": "c62deb0a9ba5669a6336fe9fab4f9059f145f5068f255d37e2de1a98a56a8b6e"
+}

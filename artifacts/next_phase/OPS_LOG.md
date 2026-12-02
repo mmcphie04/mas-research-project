@@ -219,3 +219,7 @@ down (~09:50); the runtime job was unaffected, but nothing would have stopped an
 | time | event |
 |---|---|
 | 23:48 | `launch_combined.sh` at `681fb4f` started (session `lcomb`): A100 request every 12 min until 09:00; laptop on AC, sleep off on AC and battery |
+| 00:36–00:53 | A100 `lcomb` granted on the 4th request (A100-SXM4-40GB, driver 580.82.07; earlier launches' 35.5 GB peaks fit a 40 GB card too); locked vLLM setup 3.5 min, **lock matched exactly** (no mismatches); **engine check passed**; staging 86 chunks (Qwen-thinking bank + pilot B parts) in 587 s; launched 00:53; supervisor started (stop line 31.90) |
+| 00:53–02:18 | prompt gate 17 s; **A1_qt10 step completed** (exit 0, 4,827 s, all 7 chunks on the runtime); **R readouts completed** (exit 0, 137 s) |
+| 00:58–03:00 | **backups lagged**: repeated `colab exec` timeouts (300 s) in the supervisor's cycles, one chunk fetched per successful cycle; A1_qt10 c000–c003 and all 16 R-readout chunks came back; at 03:00 the final sync timed out and the balance (31.41) had passed the stop line, so the supervisor stopped the runtime with **A1_qt10 c004–c006 not yet fetched: lost**. Session **19.29 units** (stop line overshot by 0.49) |
+| 03:05 | A1_qt10 is partial (4 of 7 chunks): by the committed rule it is not analysed (`expa_followup_qt10.json` records the completion only). On-battery sleep restored to 120 min |
