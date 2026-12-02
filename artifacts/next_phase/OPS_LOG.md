@@ -213,3 +213,9 @@ down (~09:50); the runtime job was unaffected, but nothing would have stopped an
 | 18:40 | **the launch call lost its connection** (CLI "Connection was lost"); the launch script stopped the runtime 18:40:41; nothing ran. Balance 50.70 (**0.45 units**) |
 | 18:50 | fix: `launch_cmd.py` is idempotent (a live job in the pid file is never started again), and the launch script retries the launch call up to 3 times; relaunch (second attempt) |
 | 18:44–22:20 | second attempt (`ldr2`): no A100 in ~3.5 h (11 Service Unavailable, 2 empty responses); launch script gave up; nothing created, nothing spent (balance 50.70). On-battery sleep restored to 120 min while nothing runs |
+
+## 2026-12-01 → 02: overnight combined session (A1_qt10 attempt 4 + development R readouts; stop line 31.90)
+
+| time | event |
+|---|---|
+| 23:48 | `launch_combined.sh` at `681fb4f` started (session `lcomb`): A100 request every 12 min until 09:00; laptop on AC, sleep off on AC and battery |
