@@ -212,3 +212,4 @@ down (~09:50); the runtime job was unaffected, but nothing would have stopped an
 | 17:58–18:34 | three A100 requests refused, then session `ldr` granted 18:34; setup at `ec22bbf`; vLLM setup skipped; 16 pilot chunks staged in 7 s |
 | 18:40 | **the launch call lost its connection** (CLI "Connection was lost"); the launch script stopped the runtime 18:40:41; nothing ran. Balance 50.70 (**0.45 units**) |
 | 18:50 | fix: `launch_cmd.py` is idempotent (a live job in the pid file is never started again), and the launch script retries the launch call up to 3 times; relaunch (second attempt) |
+| 18:44–22:20 | second attempt (`ldr2`): no A100 in ~3.5 h (11 Service Unavailable, 2 empty responses); launch script gave up; nothing created, nothing spent (balance 50.70). On-battery sleep restored to 120 min while nothing runs |
