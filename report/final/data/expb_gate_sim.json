@@ -1,0 +1,271 @@
+{
+ "label": "EXPLORATORY (requested 2026-12-01; not pre-registered)",
+ "split": "heldout",
+ "probe": "L2 logistic @B, correctness",
+ "results": {
+  "qwen_nt": {
+   "panels": 440,
+   "questions": 399,
+   "debate_changed_agents": 678,
+   "debate_changed_without_B": 0,
+   "accepted_share": {
+    "probe_gate": 0.9203539823008849,
+    "confidence_gate": 0.6769911504424779
+   },
+   "accepted_new_correct_rate": {
+    "probe_gate": 0.3766025641025641,
+    "confidence_gate": 0.4596949891067538,
+    "accept_all": 0.36578171091445427
+   },
+   "panel_accuracy": {
+    "accept_all": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.4265151515151515,
+     "lo": 0.37975646879756464,
+     "hi": 0.4741299270456095
+    },
+    "reject_all": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.40530303030303033,
+     "lo": 0.3610471355872424,
+     "hi": 0.45049234305594377
+    },
+    "confidence_gate": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.44545454545454544,
+     "lo": 0.3991031390134529,
+     "hi": 0.49268752267438254
+    },
+    "probe_gate": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.43560606060606066,
+     "lo": 0.3893805309734513,
+     "hi": 0.4833333333333334
+    },
+    "ceiling": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.5416666666666667,
+     "lo": 0.4943560193076478,
+     "hi": 0.5894608325884177
+    }
+   },
+   "paired": {
+    "probe_gate - accept_all": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.00909090909090909,
+     "lo": -0.0007440476190476197,
+     "hi": 0.020134228187919462
+    },
+    "probe_gate - reject_all": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.030303030303030307,
+     "lo": -0.0022224702380952317,
+     "hi": 0.06226378274043953
+    },
+    "probe_gate - confidence_gate": {
+     "n": 440,
+     "groups": 399,
+     "mean": -0.009848484848484848,
+     "lo": -0.029885057471264367,
+     "hi": 0.009153318077803204
+    },
+    "confidence_gate - accept_all": {
+     "n": 440,
+     "groups": 399,
+     "mean": 0.018939393939393936,
+     "lo": 0.0007473423554472098,
+     "hi": 0.03849258718113879
+    },
+    "reject_all - accept_all": {
+     "n": 440,
+     "groups": 399,
+     "mean": -0.021212121212121217,
+     "lo": -0.05467029313076316,
+     "hi": 0.012013370836900227
+    }
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "layer": 14,
+     "C": 0.001,
+     "probe_threshold": -1.0014729499816895,
+     "confidence_threshold": 90.0,
+     "train_debate_changed": 543
+    },
+    {
+     "fold": 1,
+     "layer": 31,
+     "C": 0.1,
+     "probe_threshold": -5.686091899871826,
+     "confidence_threshold": 90.0,
+     "train_debate_changed": 541
+    },
+    {
+     "fold": 2,
+     "layer": 31,
+     "C": 0.01,
+     "probe_threshold": -4.4032392501831055,
+     "confidence_threshold": 90.0,
+     "train_debate_changed": 539
+    },
+    {
+     "fold": 3,
+     "layer": 14,
+     "C": 0.001,
+     "probe_threshold": -2.4678826332092285,
+     "confidence_threshold": 90.0,
+     "train_debate_changed": 550
+    },
+    {
+     "fold": 4,
+     "layer": 22,
+     "C": 0.001,
+     "probe_threshold": -Infinity,
+     "confidence_threshold": 90.0,
+     "train_debate_changed": 539
+    }
+   ],
+   "seconds": 244.0
+  },
+  "qwen_t": {
+   "panels": 393,
+   "questions": 348,
+   "debate_changed_agents": 599,
+   "debate_changed_without_B": 0,
+   "accepted_share": {
+    "probe_gate": 0.8480801335559266,
+    "confidence_gate": 0.986644407345576
+   },
+   "accepted_new_correct_rate": {
+    "probe_gate": 0.4153543307086614,
+    "confidence_gate": 0.3942470389170897,
+    "accept_all": 0.39398998330550916
+   },
+   "panel_accuracy": {
+    "accept_all": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.4020356234096692,
+     "lo": 0.3520886615515772,
+     "hi": 0.4532312925170068
+    },
+    "reject_all": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.3553859202714165,
+     "lo": 0.30892101393683674,
+     "hi": 0.4027420736932305
+    },
+    "confidence_gate": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.3994910941475827,
+     "lo": 0.3500396877480484,
+     "hi": 0.45047539420183386
+    },
+    "probe_gate": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.41136556403731983,
+     "lo": 0.3609714158009391,
+     "hi": 0.46329113924050636
+    },
+    "ceiling": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.5479219677692959,
+     "lo": 0.49627650930364836,
+     "hi": 0.5986042903977885
+    }
+   },
+   "paired": {
+    "probe_gate - accept_all": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.00932994062765055,
+     "lo": -0.006076388888888891,
+     "hi": 0.02510866018403706
+    },
+    "probe_gate - reject_all": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.05597964376590331,
+     "lo": 0.017314895812305147,
+     "hi": 0.09536593729803872
+    },
+    "probe_gate - confidence_gate": {
+     "n": 393,
+     "groups": 348,
+     "mean": 0.011874469889737064,
+     "lo": -0.004251700680272109,
+     "hi": 0.028572631072631055
+    },
+    "confidence_gate - accept_all": {
+     "n": 393,
+     "groups": 348,
+     "mean": -0.002544529262086514,
+     "lo": -0.0078125,
+     "hi": 0.0
+    },
+    "reject_all - accept_all": {
+     "n": 393,
+     "groups": 348,
+     "mean": -0.046649703138252764,
+     "lo": -0.08585923005565863,
+     "hi": -0.008481226023947006
+    }
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "layer": 31,
+     "C": 0.1,
+     "probe_threshold": -3.7676143646240234,
+     "confidence_threshold": 65.0,
+     "train_debate_changed": 470
+    },
+    {
+     "fold": 1,
+     "layer": 31,
+     "C": 0.001,
+     "probe_threshold": -1.3681682348251343,
+     "confidence_threshold": -Infinity,
+     "train_debate_changed": 489
+    },
+    {
+     "fold": 2,
+     "layer": 31,
+     "C": 0.1,
+     "probe_threshold": -4.8856282234191895,
+     "confidence_threshold": 65.0,
+     "train_debate_changed": 486
+    },
+    {
+     "fold": 3,
+     "layer": 22,
+     "C": 0.01,
+     "probe_threshold": -1.3530828952789307,
+     "confidence_threshold": -Infinity,
+     "train_debate_changed": 472
+    },
+    {
+     "fold": 4,
+     "layer": 22,
+     "C": 0.001,
+     "probe_threshold": -Infinity,
+     "confidence_threshold": -Infinity,
+     "train_debate_changed": 479
+    }
+   ],
+   "seconds": 173.2
+  }
+ }
+}
