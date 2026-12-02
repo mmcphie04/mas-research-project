@@ -1,0 +1,39 @@
+{
+ "note": "Combined session (approved 2026-12-01): A1_qt10 attempt 4 (locked vLLM environment, engine check passed before launch; step limited to 6,800 s so it stays inside its own cap of 20 units including the 3.75 spent) then the development R readouts (cap 3 including the 0.45 spent), which run even if A1_qt10 fails. Overall stop line = 50.70 - (16.25 + 2.55) = 31.90.",
+ "steps": [
+  {
+   "name": "prompt_check",
+   "env": "vllm",
+   "script": "prompt_check.py",
+   "args": [],
+   "continue_on_failure": true
+  },
+  {
+   "name": "qwen",
+   "env": "vllm",
+   "script": "multi_step.py",
+   "args": [
+    "--module",
+    "gen_run",
+    "--steps",
+    "[[\"--task\", \"choose\", \"--arm\", \"A1_qt10\", \"--set\", \"all\", \"--split\", \"heldout\", \"--chunk\", \"150\"]]"
+   ],
+   "requires": [
+    "prompt_check"
+   ],
+   "max_seconds": 6800,
+   "continue_on_failure": true
+  },
+  {
+   "name": "dev_r_readouts",
+   "env": "hf",
+   "script": "multi_step.py",
+   "args": [
+    "--module",
+    "hf_readouts",
+    "--steps",
+    "[[\"--task\", \"b\", \"--r-only\", \"--parts\", \"b_qwen_nt_debate__dev_pilot\", \"b_qwen_nt_alone__dev_pilot\", \"b_qwen_t_debate__dev_pilot\", \"b_qwen_t_alone__dev_pilot\"]]"
+   ]
+  }
+ ]
+}

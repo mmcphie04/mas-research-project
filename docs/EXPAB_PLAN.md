@@ -837,3 +837,30 @@ That is plausible as the cause but not verified.
    archive at once.
 
 The protocol, analysis and labelling are unchanged.
+
+## Overnight plan (approved 2026-12-01): one runtime for both jobs
+
+**Script:** `artifacts/expab/ops/launch_combined.sh`, plan
+`artifacts/expab/ops/launch_combined_qt10_devr_session.json`.
+
+**GPU requests.** An A100 request every 12 minutes until 09:00 on 2026-12-02. Refused requests
+cost nothing.
+
+**On the runtime:**
+
+1. Setup, then the locked vLLM setup, then the vLLM engine check.
+2. If both pass: A1_qt10 attempt 4, then the development R readouts.
+   - The A1_qt10 step is limited to 6,800 s, so A1_qt10 stays inside its own cap: 20 units in
+     total, including the 3.75 spent and this session's setup. Its completed chunks are kept.
+   - The R readouts run even if A1_qt10 fails (`continue_on_failure`). A1_qt10 runs only if the
+     prompt gate passed (`requires`).
+   - Stop line: 50.70 − (16.25 + 2.55) = 31.90.
+3. If the locked setup or the engine check fails: the full output is kept in
+   `artifacts/expab/ops/`, and the session runs the R readouts only. Their stop line is the balance
+   then minus 2.55. The failure is reported.
+
+**If no A100 by 09:00, or A1_qt10 cannot run:**
+
+- The R readouts only, on an L4 or another GPU with at least 24 GB.
+- **A1_qt10 stays A100-only.** If it ever ran on other hardware, only its token-matched P2 would
+  be reported, with a note on why: the matched-seconds comparison relies on A100-measured costs.

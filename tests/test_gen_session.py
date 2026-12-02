@@ -69,3 +69,46 @@ def test_a_failing_step_ends_the_session(tmp_path):
     assert S.main(["--plan", str(p), "--out-root", str(tmp_path / "rt"), "--job", "j"]) != 0
     steps = json.loads((tmp_path / "rt" / "j-session-summary.json").read_text())["steps"]
     assert [s["name"] for s in steps] == ["bad"]
+
+
+def test_step_time_limit_and_continue_on_failure(tmp_path):
+    S = _load("gen_session")
+    plan = {"steps": [
+        {"name": "slow", "env": "hf", "script": "multi_step.py", "max_seconds": 2, "continue_on_failure": True,
+         "args": ["--module", "gen_run", "--steps", json.dumps([["--task", "bank", "--mode", "qwen_nt", "--engine", "stub",
+                                                                  "--limit", "2", "--chunk", "1"]])]},
+        {"name": "after", "env": "hf", "script": "multi_step.py",
+         "args": ["--module", "gen_run", "--steps", json.dumps([["--task", "bank", "--mode", "qwen_nt", "--engine", "stub",
+                                                                  "--limit", "2", "--chunk", "1", "--tag", "b"]])]}]}
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps(plan))
+    S_sleep = S.subprocess.Popen
+
+    class Slow(S_sleep):  # the first step sleeps past its limit
+        def __init__(self, cmd, *a, **k):
+            if "slow" not in str(k.get("stdout")):
+                super().__init__(cmd, *a, **k)
+            else:
+                super().__init__([sys.executable, "-c", "import time; time.sleep(30)"], *a, **k)
+    S.subprocess.Popen = Slow
+    try:
+        rc = S.main(["--plan", str(p), "--out-root", str(tmp_path / "rt"), "--job", "j", "--python-vllm", sys.executable])
+    finally:
+        S.subprocess.Popen = S_sleep
+    summ = json.loads((tmp_path / "rt" / "j-session-summary.json").read_text())
+    assert [s["exit"] for s in summ["steps"]] == ["timeout", 0] and rc == 1
+    assert summ["steps"][0]["seconds"] < 25 and summ["steps"][0]["continue_on_failure"] is True
+
+
+def test_requires_skips_dependent_steps(tmp_path):
+    S = _load("gen_session")
+    bad = ["--module", "gen_run", "--steps", json.dumps([["--task", "nonsense"]])]
+    good = ["--module", "gen_run", "--steps", json.dumps([["--task", "bank", "--mode", "qwen_nt", "--engine", "stub", "--limit", "2", "--chunk", "1"]])]
+    plan = {"steps": [{"name": "gate", "env": "hf", "script": "multi_step.py", "args": bad, "continue_on_failure": True},
+                      {"name": "gen", "env": "hf", "script": "multi_step.py", "args": good, "requires": ["gate"]},
+                      {"name": "other", "env": "hf", "script": "multi_step.py", "args": good}]}
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps(plan))
+    rc = S.main(["--plan", str(p), "--out-root", str(tmp_path / "rt"), "--job", "j", "--python-vllm", sys.executable])
+    summ = json.loads((tmp_path / "rt" / "j-session-summary.json").read_text())
+    assert rc == 1 and [s["exit"] for s in summ["steps"]][1:] == ["skipped", 0] and summ["steps"][0]["exit"] != 0
