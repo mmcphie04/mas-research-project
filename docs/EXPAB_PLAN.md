@@ -864,3 +864,19 @@ cost nothing.
 - The R readouts only, on an L4 or another GPU with at least 24 GB.
 - **A1_qt10 stays A100-only.** If it ever ran on other hardware, only its token-matched P2 would
   be reported, with a note on why: the matched-seconds comparison relies on A100-measured costs.
+
+**Committed R probe, run as written (2026-12-02).** The development R readouts ran in the overnight
+session.
+
+- **Check:** the recomputed readout matches the stored one exactly in all 1,200 rows (maximum
+  log-prob difference 0.0, argmax agreement 1.0).
+- **Run:** `expb_probe.py` reran unchanged, with R available on development. Output:
+  `artifacts/expab/analysis/probe_with_dev_R/`; the earlier B-only output is kept.
+- **Held-out within-question AUROC** (layer and position chosen on development):
+
+  | target | non-thinking | thinking |
+  |---|---|---|
+  | will-change | R L22: 0.752 [0.725, 0.779] | R L22: 0.791 [0.761, 0.820] |
+  | helpful vs harmful | R L14: 0.514 [0.452, 0.577] | R L22: 0.556 [0.487, 0.622] |
+
+  Development had only 108–128 helpful-vs-harmful rows.
