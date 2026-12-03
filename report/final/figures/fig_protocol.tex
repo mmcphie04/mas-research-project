@@ -1,0 +1,53 @@
+% Debate protocol and measurement points. Included with \input{figures/fig_protocol.tex}.
+% Preamble needs: \usepackage{tikz} \usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{debate}{HTML}{2A78D6}
+\definecolor{independent}{HTML}{199E70}
+\definecolor{neutral}{HTML}{898781}
+\definecolor{ink2}{HTML}{52514E}
+\begin{tikzpicture}[
+    font=\small,
+    >={Stealth[length=2.2mm]},
+    box/.style={draw=ink2, rounded corners=2pt, align=center, minimum height=8mm,
+                text width=#1, inner sep=2pt},
+    box/.default=20mm,
+    flow/.style={->, draw=ink2, line width=0.6pt},
+    snap/.style={circle, draw=ink2, fill=white, inner sep=1pt, minimum size=4.2mm,
+                 font=\scriptsize\bfseries},
+    head/.style={font=\small\bfseries, align=center},
+]
+  \node[box=14mm] (q) at (0,0) {Question};
+  \foreach \i/\y in {1/1.1, 2/0, 3/-1.1}
+    \node[box=17mm] (a\i) at (2.6,\y) {Agent \i\\answers};
+  \node[head, above=1mm of a1] {Round 0:\\independent};
+  \foreach \i in {1,2,3} \draw[flow] (q.east) -- (a\i.west);
+  \foreach \i/\p/\y in {1/{2 and 3}/1.1, 2/{1 and 3}/0, 3/{1 and 2}/-1.1}
+    \node[box=23mm] (r\i) at (5.95,\y) {Agent \i\ reads\\agents \p};
+  \node[head, above=1mm of r1] {Read the two\\peers' responses};
+  \foreach \i/\y in {1/1.1, 2/0, 3/-1.1}
+    \node[box=20mm] (v\i) at (9.3,\y) {Agent \i\\revises once};
+  \node[head, above=1mm of v1] {Revision};
+  \node[box=16mm, minimum height=30mm] (vote) at (12.4,0) {Plurality\\vote\\(panel\\answer)};
+  \foreach \i in {1,2,3} {
+    \draw[flow, draw=debate] (a\i.east) -- (r\i.west) node[snap, pos=0.5] {1};
+    \draw[flow, draw=debate] (r\i.east) -- (v\i.west) node[snap, pos=0.5] {2};
+    \draw[flow, draw=debate] (v\i.east) -- (vote.west |- v\i.east) node[snap, pos=0.42] {3};
+  }
+  \coordinate (lane1) at (0,-2.2);
+  \coordinate (lane2) at (0,-2.85);
+  \coordinate (lane3) at (0,-3.5);
+  \node[anchor=east, head] at ($(a3.south |- lane2) + (-0.25,0)$) {Compared\\with};
+  \draw[->, draw=neutral, line width=0.9pt] (a3.south |- lane1) -- (vote.south |- lane1)
+    node[pos=0.5, above=-0.5mm, text=ink2, font=\footnotesize] {\textbf{Stop:} vote over the round-0 answers};
+  \draw[->, draw=debate, line width=0.9pt] (a3.south |- lane2) -- (vote.south |- lane2)
+    node[pos=0.5, above=-0.5mm, text=ink2, font=\footnotesize] {\textbf{Debate:} revise once, vote over the revised answers};
+  \draw[->, draw=independent, line width=0.9pt] (a3.south |- lane3) -- (vote.south |- lane3)
+    node[pos=0.5, above=-0.5mm, text=ink2, font=\footnotesize] {\textbf{Sample more:} add independent answers, vote over all};
+  \draw[draw=ink2, line width=0.4pt] (a3.south) -- (a3.south |- lane3);
+  \draw[draw=ink2, line width=0.4pt] (vote.south) -- (vote.south |- lane3);
+  \node[text=ink2, font=\footnotesize, anchor=north, align=center]
+    at ($(a3.south |- lane3)!0.5!(vote.south |- lane3) + (0,-0.3)$) {%
+    \textbf{Measurement points:}\quad
+    \tikz[baseline=(s.base)]\node[snap](s){1}; after the original answer\quad
+    \tikz[baseline=(s.base)]\node[snap](s){2}; after reading peers, before writing\quad
+    \tikz[baseline=(s.base)]\node[snap](s){3}; end of the revision};
+\end{tikzpicture}

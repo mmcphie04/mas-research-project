@@ -1,0 +1,14 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This project asked whether a language model's internal activations can guide multi-agent debate. In
+Gemma-3-12B, they could not: probes on activations matched but did not exceed output-based signals,
+and after debate they largely reflected agreement with peers. Investigating that result showed why
+debate among copies of one model behaves much like voting, namely that their errors are strongly
+correlated and that agents decide largely while reading their peers. It also showed that a reasoning
+model is a better judge of answers than a producer of them. Returning to the activations with a
+reasoning model, I found that after reasoning the activations carry information about correctness
+that the model's outputs do not, and that using this information to compare the agents in a panel
+improves the panel's answer. These results support the original motivation of the project, with two
+qualifications: the useful signal appears only after reasoning, and it should be used to compare
+answers within a question rather than to judge each revision in isolation.

@@ -7,53 +7,39 @@
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage[font=small,labelfont=bf]{caption}
-\usepackage{subcaption}
-\usepackage[section]{placeins}
 \usepackage{enumitem}
-\usepackage[authoryear,round]{natbib}
+\usepackage[section]{placeins}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
 
 \graphicspath{{figures/}}
 \setlist{itemsep=2pt,topsep=4pt}
 \setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.15}
 
-% ---------- small helpers ----------
-\newcommand{\partheading}[1]{\vspace{1.2em}\begin{center}\large\scshape #1\end{center}\vspace{0.2em}}
-\newenvironment{learned}{\par\medskip\noindent\textbf{What I learned.}\ }{\par\medskip}
-\newcommand{\pending}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\itshape To be written: #1}}\par}
-
-\title{What Do Debating Language Models Know?\\[4pt]
-\large From Votes to Activations in Multi-Agent Debate}
+\title{Using Internal Representations to Guide Multi-Agent Debate}
 \author{Michael McPhie\\[2pt]
-\small Independent Study, Harvard University \quad$\cdot$\quad Advisor: Prof.\ Mengyu Wang}
-\date{December 2026}
+\small Harvard Independent Study, Final Report\\
+\small Advisor: Prof.\ Mengyu Wang}
+\date{Fall 2026}
 
 \begin{document}
 \maketitle
 
 \input{sections/00_abstract}
 \input{sections/01_introduction}
-\input{sections/02_background}
-\input{sections/03_setup}
-
-\partheading{Part I \quad What a Debate Does}
-\input{sections/04_shared_errors}
-\input{sections/05_changing_minds}
-
-\partheading{Part II \quad Finding a Better Judge}
-\input{sections/06_outputs_and_early_probes}
-\input{sections/07_verifiers}
-
-\partheading{Part III \quad Inside a Reasoning Model}
-\input{sections/08_inside}
-
-\input{sections/09_next_steps}
-\input{sections/10_reflections}
-\input{sections/11_conclusion}
+\input{sections/02_related_work}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

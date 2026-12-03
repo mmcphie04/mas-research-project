@@ -1,21 +1,24 @@
 \begin{abstract}
 \noindent
-When several language models answer the same question and then read and respond to one another,
-a process called \emph{multi-agent debate}, does the group get closer to the truth? This report
-follows that question through a semester of progressively deeper investigations, organized
-around one thread: \emph{where does a group of models hold information about the right answer,
-and what can make use of it?} Working with open-weight models of 8--12 billion parameters on
-the MMLU-Pro benchmark, I find four things. First, copies of one model make strongly
-\emph{shared} mistakes, so ten sampled answers carry roughly the evidence of 1.4 independent
-votes, and a debate among copies does about as well as a simple vote. Second, debating agents
-largely make up their minds while \emph{reading} their peers, before writing a word of
-justification. Third, a reasoning model is a better \emph{judge} of answers than a producer of
-them: asked to choose among candidates, it picks the correct one 10 points more often than it
-answers correctly on its own. Fourth, and most interesting, after a reasoning model has thought
-through a question, its internal activations carry information about whether its answer is right
-that is not visible in anything it outputs, including its stated confidence and whether it
-agreed with its peers. A simple linear probe on these activations ranks right answers above
-wrong ones far better than every outside signal, and using it to pick each panel's answer
-raises accuracy on disputed questions from 40\% to 46\%. Along the way I describe what I tried,
-what did not work, and the methodological lessons that made the final results possible.
+Multi-agent debate, in which several language-model agents answer a question and then revise their
+answers after reading one another's reasoning, has been proposed as a way to improve reasoning.
+Agents can also abandon correct answers in favor of incorrect peers, and methods for deciding which
+revisions to trust typically rely on the model's stated confidence, which is often poorly
+calibrated. This project asked whether a model's internal activations contain information that can
+guide debate more reliably. I studied debate on the MMLU-Pro benchmark with Gemma-3-12B and with
+Qwen3-8B, the latter with its reasoning mode enabled and disabled. In Gemma-3-12B, linear probes on
+activations predicted answer correctness no better than output-based signals, and after debate they
+largely reflected agreement with peers. Analysis of this result showed that answers sampled from one
+model share most of their errors, that debate performs comparably to majority voting at equal
+compute, and that agents typically settle on a revised answer while reading their peers, before
+writing their own reasoning. A reasoning model was a substantially better verifier than generator:
+when choosing among candidate answers, it selected the correct one 10 percentage points more often
+than it answered correctly on its own. In the reasoning model, activations recorded at the end of
+reasoning distinguished correct from incorrect answers to the same question better than every
+output-based signal, including agreement with peers (within-question AUROC 0.64 vs.\ 0.55), across
+seven probe designs. Using these probe scores to select each panel's answer raised accuracy on
+disputed questions from 40\% to 46\%, while weighting votes by stated confidence had no effect. These
+results suggest that internal representations can guide multi-agent debate, but that the useful
+signal appears only after reasoning and is best used to compare answers within a question rather
+than to accept or reject revisions in isolation.
 \end{abstract}

@@ -1,0 +1,109 @@
+\section{Background and Related Work}
+\label{sec:related}
+
+This section summarizes the work that motivated the project and the concurrent work that appeared
+during it. I refer to papers available before the project began in September 2026 as \emph{prior
+work}, and to papers posted between September and November 2026 as \emph{concurrent work}.
+\Cref{tab:related} lists the most relevant papers of each kind and how they relate to the findings
+reported here.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Selected related work, grouped by whether it was available before the project began (prior)
+or appeared while the project was under way (concurrent, September--November 2026), and its
+relation to the results reported here.}
+\label{tab:related}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Paper & Timing & Relation to this project \\
+\midrule
+\citet{du2024debate} & prior & Debate protocol adopted here (\cref{sec:methods}). \\
+\citet{lin2025confidence}; \citet{eo2025necessary} & prior & Confidence-based control of debate; motivated the use of internal signals instead. \\
+\citet{azaria2023lying}; \citet{burns2023latent} & prior & Activations encode correctness; motivated the probes (\cref{sec:gemma-signals,sec:probes}). \\
+\citet{choi2025debate} & prior & Debate alone does not raise expected correctness; consistent with \cref{sec:debate-vs-voting,sec:revisions}. \\
+\citet{kim2025correlated} & prior & Correlated errors across models; measured here within and across families (\cref{sec:debate-vs-voting,sec:families}). \\
+\citet{brown2024monkeys} & prior & Coverage exceeds selection accuracy; motivated the choosing study (\cref{sec:verifiers}). \\
+\citet{zhang2025reasoningknow} & prior & Reasoning models encode correctness; motivated the reasoning-model probes (\cref{sec:probes}). \\
+\citet{toshniwal2025genselect} & prior & Format of the chooser used in \cref{sec:verifiers}. \\
+\midrule
+\citet{batra2026convinced} & concurrent & Revised answers predictable before justification; similar pattern in \cref{sec:revisions}. \\
+\citet{bertalanic2026consensus}; \citet{qian2026change} & concurrent & Limits of debate among identical agents; similar pattern in \cref{sec:debate-vs-voting}. \\
+\citet{zhao2026debatehelps} & concurrent & Proposal vs.\ verification in debate; related to \cref{sec:verifiers}. \\
+\citet{nguyen2026thinkmore} & concurrent & Error correlation for Gemma-3-12B close to the value in \cref{sec:debate-vs-voting}. \\
+\citet{xu2026order} & concurrent & Order effects in debate; similar pattern in \cref{sec:revisions,sec:reasoning-debate}. \\
+\citet{ni2026silent}; \citet{huang2026believed} & concurrent & Internal positions diverge from stated ones in debate; related to \cref{sec:probes}. \\
+\citet{yuan2026hidden}; \citet{han2026decodability} & concurrent & Internal correctness signals in reasoning; related to \cref{sec:probes}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Multi-agent debate and voting}
+
+\citet{du2024debate} proposed multi-agent debate as a way to improve factuality and reasoning: agents
+answer independently, read the other agents' answers, and revise over one or more rounds. A broad
+literature has since explored variations in roles, communication structure and aggregation
+\citep{tran2025survey}. A simpler way to use several answers is self-consistency, which samples
+several reasoning paths from one model and takes the most common final answer
+\citep{wang2023selfconsistency}. \citet{choi2025debate} argued that, under natural assumptions,
+debate alone does not increase an agent's expected correctness, so that most of the improvement
+attributed to debate comes from the final vote. Two properties of repeated sampling are central to
+this project. First, the errors of language models are strongly correlated, both across samples
+from one model and across models trained on similar data \citep{kim2025correlated}. Second, the
+share of questions for which some sample is correct (coverage) can grow much faster with the number
+of samples than the accuracy of any method that must select one answer \citep{brown2024monkeys}.
+
+Several concurrent papers examined related questions. \citet{bertalanic2026consensus} found that
+isolated self-correction outperformed unguided debate among identical agents. \citet{qian2026change}
+analyzed what debate changes in an agent's answer distribution, and \citet{zhao2026debatehelps}
+distinguished debate's role in proposing new candidate answers from its role in verifying existing
+ones. \citet{ferreira2026symmetric} studied the effect of diversity among agents in small models.
+\citet{nguyen2026thinkmore} modeled the trade-off between additional reasoning and reading shared
+context, and reported a correlation of errors for Gemma-3-12B close to the one I measured.
+\citet{gorecki2026agree} studied whether reasoning makes models agree more often, and
+\citet{yang2026selfconsistencyhurts} identified conditions under which majority voting reduces the
+accuracy of small models.
+
+\subsection{Conformity and revision dynamics}
+
+When an agent revises its answer after reading its peers, the change may reflect persuasion by a
+better argument or simple conformity. \citet{batra2026convinced} traced how answers change in
+multi-agent systems and found that the revised answer can usually be predicted before the agent
+writes its justification, a pattern I had observed in Gemma-3-12B and noted in the midterm report.
+\citet{hao2026flips} decomposed convergence in debate into conformity and genuine correction.
+\citet{xu2026order} documented order effects in sequential debate, and \citet{mansuri2026dissent}
+found that discussion gains less when agents withhold dissent.
+
+\subsection{Confidence and uncertainty}
+
+Language models can estimate the probability that their own answers are correct
+\citep{kadavath2022know}, but confidence expressed in words tends to be overconfident and poorly
+calibrated \citep{xiong2024uncertainty}. \citet{lin2025confidence} improved debate by having agents
+express confidence, and \citet{eo2025necessary} proposed triggering debate only when an initial
+answer is uncertain. \citet{wang2025epistemic} argued more generally that agents should take costly
+actions, such as calling external tools, only when their internal knowledge is insufficient, which
+requires a reliable internal estimate of what the agent knows.
+
+\subsection{Internal representations and probing}
+
+A linear probe is a simple classifier trained to predict a property from a model's internal
+activations \citep{alain2016probes}. Probes can detect information that the model does not use, and
+a successful probe may reflect the probe's own capacity rather than the model's representation, so
+careful baselines and controls are needed \citep{hewitt2019control}. Several studies found that
+activations encode whether a statement is true \citep{azaria2023lying, burns2023latent,
+marks2023geometry}, and \citet{zhang2025reasoningknow} showed that reasoning models encode whether
+intermediate answers in their reasoning are correct, in a form that a linear probe can read.
+Concurrent work extended these findings. \citet{yuan2026hidden} reported that correctness signals in
+chain-of-thought reasoning are diagnostic but do not by themselves change the model's output, and
+\citet{han2026decodability} distinguished the decodability of a final answer from the model's
+decision to state it. Two concurrent papers studied internal representations in multi-agent
+discussion directly: \citet{ni2026silent} found that agents who yield to the majority still
+represent their original position, and \citet{huang2026believed} measured a related gap between
+what agents represent and what they say.
+
+\subsection{Selection and verification}
+
+When the correct answer is often among the candidates but not selected by the vote, a verifier
+that chooses among candidates can help. \citet{toshniwal2025genselect} showed that a language model
+can choose the best of several candidate solutions by comparing them directly, and
+\citet{toshniwal2026learning} trained models for this kind of generative selection.

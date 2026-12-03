@@ -1,0 +1,194 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Task and models}
+
+All experiments use MMLU-Pro \citep{wang2024mmlupro}, a multiple-choice benchmark with up to ten
+options per question that covers 14 subject areas and includes many questions that require several
+steps of reasoning. Questions were sampled with stratification by subject, and the questions used
+for each preregistered analysis had not been used in any earlier analysis.
+
+I used three open-weight models. Gemma-3-12B (instruction-tuned) \citep{gemma3} was the model of the
+first study. Qwen3-8B \citep{qwen3} can be run with an explicit reasoning (``thinking'') phase before
+its answer or without one, with the same weights. I refer to it as \emph{Qwen-think} when reasoning
+is enabled and \emph{Qwen} when it is disabled. Llama-3.1-8B (instruction-tuned) was used only as a
+judge and for measuring error overlap across model families. Answers were sampled stochastically
+(for the Gemma studies, at temperature 0.7 and top-$p$ 0.95). Each response contains reasoning of
+about 250 words and ends with two lines, \texttt{Answer: (X)} and \texttt{Confidence: NN}, the latter
+an integer from 0 to 100. In thinking mode, the model wrote out its reasoning for the reader after
+its thinking phase, so that its peers saw a written rationale in both modes. The stated answer is the
+last \texttt{Answer: (X)} line of the visible response. The prompts are given in \cref{app:prompts}.
+
+\subsection{Debate protocol}
+
+\Cref{fig:protocol} shows the protocol. In round 0, each of three agents (five in some conditions)
+answers the question independently. In the revision round, each agent sees its own previous
+response and the responses of the other agents, labeled ``Panel member 1'', ``Panel member 2'', and
+so on, and is asked to reconsider the question, keeping or changing its answer. The panel's answer is
+the plurality of the agents' final answers. Ties are scored as the expected accuracy of breaking the
+tie uniformly at random. I used one revision round throughout.
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/fig_protocol.tex}}
+  \caption{Debate protocol. Three agents answer independently (round 0), read one another's
+  responses, and revise once; the panel's answer is the plurality vote. Debate is compared with
+  stopping after round 0 and with sampling additional independent answers at the same cost. Forced
+  answer distributions and activations are recorded at the numbered points.}
+  \label{fig:protocol}
+\end{figure}
+
+Several conditions vary what the agent sees during revision. In \emph{reconsideration}, the agent
+sees no peers and is asked to reconsider its own answer; this separates the effect of reading peers
+from the effect of reconsidering. The \emph{structured} prompt asks the agent to name the single
+step that decides between the answers, check that step itself, and then decide. The \emph{dissent}
+condition adds the instruction ``State your honest answer even if it contradicts the others; change
+only if you can identify a specific error.'' The \emph{anonymized} condition labels peers only as
+``Response A'' and ``Response B'' and shows them in a random order.
+
+I classify each revision by the correctness of the agent's answer before and after. A revision is
+\emph{helpful} if it changes a wrong answer to the correct one, \emph{harmful} if it changes the
+correct answer to a wrong one, and \emph{wrong-to-wrong} if it changes one wrong answer to another.
+Only helpful and harmful revisions affect correctness, so I refer to them together as
+\emph{decisive} revisions.
+
+\subsection{Forced-answer readouts}
+
+To measure which answer a model favors at a given point, I append the text ``Final answer: (''
+to the current context and read the model's next-token probabilities over the option letters. This
+readout can be taken after any prefix of a response. Truncating an agent's revision after 0, 10, 25,
+50, 75 and 100\% of its tokens and taking a readout at each point gives an \emph{answer-prediction
+curve}: how strongly the model already favors its eventual answer as the response is written. In
+thinking mode, the thinking trace is truncated and closed before the readout. The readout after 0\%
+of the revision measures the answer the agent favors immediately after reading its peers. All
+readouts use a single-precision output layer and a batch size of one, because batched readouts were
+found to vary slightly with the composition of the batch.
+
+\subsection{Activations and probes}
+\label{sec:methods-probes}
+
+Activations are the residual-stream vectors of selected layers at a given token position. For the
+Gemma-3-12B studies, I recorded activations at the readout position after the original answer,
+after reading peers, and after the revision (points 1--3 in \cref{fig:protocol}), and selected the
+layer on development questions. For Qwen3-8B, I recorded layers 14, 22 and 31 of 36, at relative
+depths of about 0.4, 0.6 and 0.85, at two positions:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{after reading}: the readout position appended immediately after the peers' responses,
+  before the agent writes anything (point 2); and
+  \item \textbf{end of response}: the token immediately before the letter of the agent's final stated
+  answer, after its reasoning and written rationale (point 3).
+\end{itemize}
+
+Before using a position, I ran a positive control: a probe must recover a property known to be
+present. At the end of the response, a probe recovered the answer letter the model was about to
+write with accuracy 0.99--1.00 across both modes, and after reading, it recovered the readout's
+leading answer with accuracy 0.95--0.96, against a majority-class rate of about 0.15. A third
+position, the end of the prompt without the appended readout text, failed this control and was not
+used.
+
+Probes predict one of two targets: whether an agent's final answer is correct, using every agent
+with a parsed revision, and whether a decisive revision was helpful or harmful. I compared seven
+probe designs, all trained on standardized features or on their leading principal components:
+L2-regularized logistic regression; L1-regularized logistic regression; linear discriminant analysis
+with Ledoit--Wolf shrinkage; the difference-of-means direction; a within-question contrast probe
+trained on pairs of correct and incorrect answers to the same question; logistic regression on 64
+principal components; and a one-hidden-layer neural network with dropout. Each design could use a
+single layer at the end of the response, the three layers concatenated, or the three layers at both
+positions.
+
+\subsection{Evaluation}
+\label{sec:methods-eval}
+
+\paragraph{Within-question AUROC.} The area under the ROC curve (AUROC) is the probability that a
+randomly chosen positive example receives a higher score than a randomly chosen negative example.
+Pooled over questions, this measure rewards any signal that tracks question difficulty, because easy
+questions produce both confident answers and correct answers (\cref{fig:within}). Choosing among the
+answers to a given question requires a signal that separates correct from incorrect answers to the
+\emph{same} question. I therefore report the within-question AUROC,
+\begin{equation}
+  \mathrm{AUROC}_{\mathrm{wq}} = \frac{1}{|P|}\sum_{(i,j)\in P}
+  \Big(\mathbf{1}[s_i > s_j] + \tfrac{1}{2}\,\mathbf{1}[s_i = s_j]\Big),
+\end{equation}
+where $P$ is the set of pairs $(i, j)$ of answers to the same question such that answer $i$ is
+correct and answer $j$ is not, and $s$ is the signal. A value of 0.5 is chance.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_within_question}
+  \caption{Illustration of the difficulty confound, with synthetic data. A confidence signal that
+  tracks question difficulty separates correct from incorrect answers when pooled over questions
+  (high ordinary AUROC) but does not separate them within any single question (within-question AUROC
+  near 0.5). Only the latter is useful for choosing among the answers to a given question.}
+  \label{fig:within}
+\end{figure}
+
+\paragraph{Baselines.} A probe is useful only if it adds information to what is available without
+access to the model's internals. For the Qwen3-8B probes, the \emph{output baseline} combines every
+signal available at the same moment: the stated confidence (with an indicator for a missing value),
+the lengths of the thinking trace and of the visible answer, and the forced-answer readout. The
+\emph{output-plus-peer baseline} adds the number of peers whose original answer matches the agent's
+final answer, whether that answer was the one shown last, and whether the agent changed its answer.
+
+\paragraph{Cross-validation.} All probe results are out-of-fold. Questions are divided into five
+folds, so that all agents answering a question are in the same fold. Within each training fold, an
+inner hold-out of 25\% of the training questions chooses the probe design, feature set and
+regularization together, and the chosen configuration is refit on the whole training fold. The
+reported score therefore includes the cost of the search. Probe and baseline are combined by fitting
+a logistic regression on out-of-fold probe scores and the baseline features.
+
+\paragraph{Statistics and preregistration.} Intervals are 95\% bootstrap intervals that resample
+questions (10,000 resamples), and differences are paired by question. For the main analyses of
+Studies 1 and 3, I fixed the analysis before the data were collected and kept development questions
+separate from held-out questions. Analyses that were not fixed in advance are labeled exploratory.
+Compute is measured in GPU-seconds on an NVIDIA A100, from the recorded wall-clock time of each
+generation and readout call.
+
+\subsection{Studies}
+\label{sec:studies}
+
+\Cref{tab:studies} summarizes the four studies. Study 1 tested the original research question with
+Gemma-3-12B and compared debate with independent voting. Study 2 tested other models as judges of
+Gemma's revisions and measured error overlap across model families. Study 3 tested a reasoning model
+as a verifier that chooses among candidate answers. Study 4 ran debates among Qwen3-8B agents with
+reasoning enabled and disabled and recorded their activations.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{The four studies. ``Held-out'' questions were scored once, after the analysis had been
+fixed on development questions.}
+\label{tab:studies}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+Study & Models & Design & Questions \\
+\midrule
+1. Debate and voting & Gemma-3-12B & Panels of 3 and 5 agents; standard and structured debate;
+reconsideration; a pool of 10 independent answers per question; readouts and activations at
+points 1--3. & 120 pilot, 200 validation, 200 main (preregistered) \\
+2. Judges and model families & Gemma-3-12B, Qwen, Qwen-think, Llama-3.1-8B & Each judge sees an
+original and revised Gemma answer and picks the correct one; each model also answers on its own. &
+149; 391 decisive revisions, plus 303 for confirmation \\
+3. Choosing vs.\ voting & Gemma-3-12B, Qwen, Qwen-think & A model chooses among a pool of candidate
+answers; compared with the pool's vote and with voting at equal compute. & 600 development, 2,900
+held-out \\
+4. Debate with reasoning agents & Qwen, Qwen-think & Disputed 3-agent panels; debate, dissent,
+anonymized, reconsideration; readouts and activations after reading and at the end of response. &
+about 100 panels per mode for development; 1,259 (Qwen) and 887 (Qwen-think) held-out \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In Study 3, each model first answered every question ten times (eight times for Qwen-think), forming
+a bank of answers. A \emph{chooser} reads a pool of candidates drawn from the bank and selects one,
+following the format of \citet{toshniwal2025genselect}: one rationale per distinct answer, in random
+order, with vote counts hidden. The chooser runs three times with different candidate orders, and the
+plurality of its three picks is the answer. The chooser is called only when the pool disagrees;
+otherwise the pool's unanimous answer is used. I compare each chooser with two references: the
+plurality vote of the same pool, and the chooser model voting over its own answers at the same
+measured GPU time. The arms differ in which model chooses and which answers it chooses among
+(\cref{app:glossary}).
+
+In Study 4, panels were formed from the first three bank answers of each mode, and only
+\emph{disputed} panels, in which all three answers were parsed and not all equal, were debated. The
+pilot on development questions set the number of panels for the held-out run. The probe analyses of
+Study 4 were exploratory.

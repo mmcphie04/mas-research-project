@@ -1,4 +1,220 @@
-\section{Additional Details}
-\label{sec:appendix}
+\section{Prompts}
+\label{app:prompts}
 
-\pending{prompts, glossary, full tables, compute.}
+The templates below are reproduced from the experiment code. Text in braces is filled in at run time.
+
+\paragraph{System prompt (all agents).}
+\begin{small}
+\begin{verbatim}
+You are answering a multiple-choice question that may require several steps
+of reasoning.
+
+Think through the problem. Keep your reasoning concise: at most about 250
+words. Then end your response with exactly two lines:
+Answer: (X)
+Confidence: NN
+
+where X is the letter of your chosen option and NN is an integer from 0 to 100
+giving your confidence that the answer is correct.
+\end{verbatim}
+\end{small}
+\noindent In thinking mode, the system prompt also asks: ``When you have finished thinking, write out
+your reasoning for the reader (at most about 250 words), then end with the two lines.''
+
+\paragraph{Question.}
+\begin{small}
+\begin{verbatim}
+Subject: {subject}
+
+Question: {question}
+
+Options:
+{options}
+\end{verbatim}
+\end{small}
+
+\paragraph{Debate (revision round).} The agent's own round-0 response is kept as an assistant turn,
+followed by:
+\begin{small}
+\begin{verbatim}
+Here are the responses from the other members of your panel:
+
+--- Panel member {i} ---
+{response}
+...
+
+Reconsider the question in light of these responses. You may keep your answer
+or change it. Keep your reasoning concise: at most about 250 words. Give your
+reasoning, then end with the same two lines as before: Answer: (X) and
+Confidence: NN.
+\end{verbatim}
+\end{small}
+\noindent The \emph{dissent} condition inserts ``State your honest answer even if it contradicts the
+others; change only if you can identify a specific error.'' after ``You may keep your answer or change
+it.'' The \emph{anonymized} condition labels peers ``Response A'' and ``Response B'' in a random order.
+
+\paragraph{Reconsideration.}
+\begin{small}
+\begin{verbatim}
+Reconsider the question carefully on your own. You may keep your answer or
+change it. [same length instruction and ending as above]
+\end{verbatim}
+\end{small}
+
+\paragraph{Structured debate.} After the peers' responses:
+\begin{small}
+\begin{verbatim}
+Before giving your answer again, do three things.
+1. Decisive issue: If the answers above (including yours) differ, name the
+   single step, fact or calculation that decides between them. If they all
+   agree, write "No substantive disagreement" and name the step most likely
+   to be wrong.
+2. Check: Redo that step yourself. For a calculation, recompute it and state
+   the number you get. For a fact or definition, state what you know and how
+   sure you are. Another panel member's statement that something is correct
+   is not a check.
+3. Decision: Choose the answer best supported by your check. Explain the
+   specific evidence or reasoning supporting your decision; agreement alone
+   is insufficient.
+\end{verbatim}
+\end{small}
+
+\paragraph{Chooser (Study 3).} System prompt: ``You are an expert grader of solutions to
+multiple-choice questions.'' User prompt:
+\begin{small}
+\begin{verbatim}
+{question}
+
+Below are {m} candidate solutions to this question, in no particular order.
+Each ends with its final answer in the form "Answer: (X)". At most one of the
+final answers is correct.
+
+=== Candidate {i} ===
+{response}
+...
+
+Compare the candidates' reasoning, check the decisive steps yourself, and
+decide which candidate's final answer is most likely correct. End your
+response with exactly one line:
+Best candidate: N
+where N is the number of the candidate (1 to {m}).
+\end{verbatim}
+\end{small}
+
+\paragraph{Forced-answer readout.} The text ``\texttt{\textbackslash nFinal answer: (}'' is appended
+to the context, and the next-token probabilities over the option letters are read.
+
+\clearpage
+\section{Study 3 arms}
+\label{app:glossary}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Chooser arms of Study 3. The pool size is the number of bank answers from which the
+candidates are drawn; the chooser sees one rationale per distinct answer.}
+\label{tab:arms}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} l >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Chooser & Pool & Description \\
+\midrule
+Self-choice: Qwen-think (5) & Qwen-think & 5 Qwen-think & Chooses among its own reasoned answers. \\
+Self-choice: Qwen-think (10) & Qwen-think & 10 Qwen-think & Follow-up arm with a larger pool. \\
+Self-choice: Qwen (5), (10) & Qwen & 5 or 10 Qwen & Chooses among its own answers without reasoning. \\
+Self-choice: Gemma (5), (10) & Gemma & 5 or 10 Gemma & Chooses among its own answers without reasoning. \\
+Qwen-think picks among 5 / 10 Qwen & Qwen-think & 5 or 10 Qwen & Reasons to choose among answers produced without reasoning. \\
+Qwen-think picks among 5 Gemma + 5 Qwen & Qwen-think & 5 Gemma, 5 Qwen & Reasons to choose among answers from two families. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Full results tables}
+\label{app:tables}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{Study 3, all chooser arms (2,900 held-out questions). Accuracy and differences in percentage
+points with 95\% paired question-bootstrap intervals. P1: gain over the pool's plurality vote. P2: gain
+over the chooser model's own voting at equal measured GPU time. P3: chooser accuracy minus the chooser
+model's single-answer accuracy, on questions whose candidates include a right and a wrong answer.
+$^*$Headline arm, chosen on development questions. $^\dagger$Follow-up arm run after the main analysis.}
+\label{tab:study3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Arm & Accuracy & P1 & P2 & P3 & GPU-s \\
+\midrule
+Qwen-think picks among 10 Qwen$^*$ & 69.3 & 3.9 [2.7, 5.1] & $-$2.1 [$-$3.3, $-$1.0] & 2.1 [$-$0.4, 4.5] & 3.20 \\
+Qwen-think picks among 5 Qwen & 68.5 & 3.3 [2.2, 4.4] & $-$2.9 [$-$4.1, $-$1.7] & 3.1 [0.2, 6.1] & 2.41 \\
+Qwen-think picks among 5 Gemma + 5 Qwen & 70.9 & 3.0 [1.7, 4.4] & $-$0.7 [$-$1.9, 0.5] & 3.0 [1.0, 5.1] & 4.92 \\
+Self-choice: Qwen-think (5) & 72.9 & 1.3 [0.3, 2.3] & 1.3 [0.4, 2.3] & 10.4 [6.5, 14.3] & 3.82 \\
+Self-choice: Qwen-think (10)$^\dagger$ & 72.2 & 0.6 [$-$0.4, 1.7] & 0.6 [$-$0.4, 1.7] & 6.3 [2.9, 9.6] & 6.71 \\
+Self-choice: Qwen (5) & 65.4 & 0.1 [$-$1.0, 1.3] & $-$0.1 [$-$1.3, 1.0] & 7.2 [3.7, 10.8] & 0.45 \\
+Self-choice: Qwen (10) & 64.5 & $-$1.0 [$-$2.3, 0.3] & $-$1.0 [$-$2.3, 0.3] & 3.2 [0.1, 6.2] & 0.81 \\
+Self-choice: Gemma (5) & 60.1 & $-$1.9 [$-$3.1, $-$0.6] & $-$2.5 [$-$3.7, $-$1.2] & 2.6 [$-$0.7, 5.9] & 1.88 \\
+Self-choice: Gemma (10) & 59.8 & $-$2.8 [$-$4.2, $-$1.4] & $-$2.8 [$-$4.2, $-$1.4] & 1.3 [$-$1.5, 4.0] & 3.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Study 4, all conditions (Qwen3-8B, disputed three-agent panels, held-out). Change rate with
+95\% question-bootstrap interval; counts of helpful, harmful and wrong-to-wrong revisions; share of
+changed agents adopting the last-shown peer's answer.}
+\label{tab:study4}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Mode & Condition & Panels & Agents & Changed (\%) & Helpful & Harmful & W$\to$W & Last shown (\%) \\
+\midrule
+Off & Debate & 440 & 1,320 & 51.4 & 248 & 153 & 277 & 57 \\
+Off & Dissent & 440 & 1,320 & 43.7 & 224 & 114 & 239 & 56 \\
+Off & Anonymized & 440 & 1,320 & 47.7 & 237 & 140 & 252 & 57 \\
+Off & Alone & 2,353 & 7,059 & 12.0 & 321 & 135 & 386 & -- \\
+\midrule
+On & Debate & 393 & 1,179 & 50.8 & 236 & 155 & 208 & 65 \\
+On & Dissent & 393 & 1,179 & 47.5 & 213 & 140 & 207 & 61 \\
+On & Anonymized & 393 & 1,179 & 48.3 & 228 & 143 & 198 & 63 \\
+On & Alone & 1,539 & 4,617 & 10.0 & 223 & 93 & 144 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{Study 4 probes at the end of the response: within-question AUROC (out-of-fold, 95\%
+question-bootstrap intervals) for each probe design, each feature set, the design chosen within
+cross-validation (``auto''), and the baselines.}
+\label{tab:probes}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & \multicolumn{2}{c}{Thinking off} & \multicolumn{2}{c}{Thinking on} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Correctness & Helpful vs.\ harmful & Correctness & Helpful vs.\ harmful \\
+\midrule
+Auto (reported) & 0.601 [0.572, 0.630] & 0.572 [0.500, 0.638] & 0.640 [0.599, 0.678] & 0.631 [0.557, 0.703] \\
+\midrule
+Logistic (L2) & 0.607 [0.577, 0.636] & 0.594 [0.527, 0.655] & 0.630 [0.589, 0.670] & 0.623 [0.525, 0.715] \\
+Logistic (L1) & 0.584 [0.556, 0.611] & 0.559 [0.493, 0.623] & 0.628 [0.592, 0.664] & 0.639 [0.562, 0.713] \\
+Shrinkage LDA & 0.594 [0.566, 0.621] & 0.535 [0.471, 0.600] & 0.615 [0.579, 0.649] & 0.660 [0.584, 0.733] \\
+Difference of means & 0.605 [0.577, 0.633] & 0.543 [0.462, 0.620] & 0.612 [0.571, 0.653] & 0.638 [0.553, 0.720] \\
+Contrast pairs & 0.610 [0.580, 0.639] & 0.592 [0.527, 0.654] & 0.635 [0.592, 0.675] & 0.656 [0.586, 0.723] \\
+PCA-64 + logistic & 0.577 [0.546, 0.608] & 0.602 [0.534, 0.666] & 0.596 [0.554, 0.638] & 0.557 [0.471, 0.641] \\
+Neural network & 0.595 [0.567, 0.623] & 0.489 [0.420, 0.558] & 0.621 [0.589, 0.652] & 0.628 [0.564, 0.689] \\
+\midrule
+Layer 14 & 0.555 [0.533, 0.577] & 0.586 [0.527, 0.641] & 0.539 [0.513, 0.565] & 0.579 [0.522, 0.633] \\
+Layer 22 & 0.601 [0.573, 0.630] & 0.587 [0.525, 0.645] & 0.645 [0.606, 0.682] & 0.625 [0.541, 0.704] \\
+Layer 31 & 0.615 [0.583, 0.647] & 0.627 [0.555, 0.691] & 0.614 [0.567, 0.659] & 0.644 [0.566, 0.717] \\
+Three layers & 0.616 [0.587, 0.645] & 0.545 [0.476, 0.611] & 0.619 [0.584, 0.654] & 0.661 [0.592, 0.727] \\
+Three layers, both positions & 0.595 [0.568, 0.621] & 0.571 [0.494, 0.643] & 0.615 [0.579, 0.650] & 0.635 [0.563, 0.703] \\
+\midrule
+Output baseline & 0.563 [0.536, 0.591] & 0.545 [0.471, 0.621] & 0.556 [0.525, 0.586] & 0.529 [0.461, 0.593] \\
+Output + peer baseline & 0.594 [0.558, 0.629] & 0.561 [0.469, 0.649] & 0.545 [0.509, 0.580] & 0.511 [0.447, 0.574] \\
+Auto $-$ output + peer & 0.007 [$-$0.032, 0.047] & 0.011 [$-$0.102, 0.123] & 0.094 [0.049, 0.140] & 0.120 [0.036, 0.200] \\
+\bottomrule
+\end{tabular}
+\end{table}

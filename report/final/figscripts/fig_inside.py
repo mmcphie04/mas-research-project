@@ -36,7 +36,6 @@ def probe_signal():
         ax.set_title(title, loc="left")
         ygrid(ax)
     axs[0].set_ylabel("Ranks right above wrong\n(within-question AUROC)")
-    axs[0].text(-0.62, 0.503, "chance", fontsize=6.8, color=C["ink2"], va="bottom")
     fig.legend([Patch(color=C["light"]), Patch(color=C["neutral"]), Patch(color=C["qwen_t"])],
                [b[2] for b in bars], loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.13), fontsize=7)
     fig.tight_layout()
@@ -44,7 +43,7 @@ def probe_signal():
 
 
 def probe_robustness():
-    fig, axs = plt.subplots(1, 3, figsize=(6.8, 2.6), gridspec_kw={"width_ratios": [1.4, 0.95, 1.3]})
+    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.9), gridspec_kw={"width_ratios": [1.3, 0.9, 1.45]})
     T = V["qwen_t"]["targets"]["correctness"]
     base = T["baselines"]["output+peer"]["within_question_auroc"]["mean"]
     # (a) every probe method
@@ -72,13 +71,13 @@ def probe_robustness():
     ax.axhline(0.5, ls="--", lw=0.8, color=C["ink2"])
     ax.set_xticks([14, 22, 31], ["14", "22", "31"]); ax.set_xlim(11, 34)
     ax.set_xlabel("Layer (of 36)"); ax.set_ylabel("Within-question AUROC")
-    ax.set_ylim(0.45, 0.72); ax.legend(loc="lower right", fontsize=6.8)
+    ax.set_ylim(0.45, 0.72); ax.legend(loc="upper left", fontsize=6.8, handlelength=1.5)
     ax.set_title("(b) Middle layers", loc="left"); ygrid(ax)
     # (c) when: reading vs after reasoning, same probe method; plus new questions
     S = load("expb_probe_suite.json")["results"]
     D = load("expb_frozen_dev_check.json")
     ax = axs[2]
-    pts = [("reading\npeers", S["qwen_t (i) correctness @R"]["logistic"]["within_question_auroc"],
+    pts = [("after\nreading", S["qwen_t (i) correctness @R"]["logistic"]["within_question_auroc"],
             S["qwen_t (i) correctness @R"]["readout_baseline"]["within_question_auroc"]),
            ("after\nreasoning", S["qwen_t (i) correctness @B"]["logistic"]["within_question_auroc"],
             S["qwen_t (i) correctness @B"]["readout_baseline"]["within_question_auroc"])]
@@ -91,10 +90,10 @@ def probe_robustness():
             m, e = err(d)
             ax.bar(x, m, 0.33, color=col); ax.errorbar(x, m, yerr=e, color=C["ink"], lw=0.8)
     ax.axhline(0.5, ls="--", lw=0.8, color=C["ink2"])
-    ax.set_xticks(range(len(pts)), [p[0] for p in pts], fontsize=6.5)
-    ax.set_ylim(0.4, 0.75); ax.set_title("(c) When, and on new questions", loc="left"); ygrid(ax)
+    ax.set_xticks(range(len(pts)), [p[0] for p in pts], fontsize=7)
+    ax.set_ylim(0.4, 0.8); ax.set_title("(c) Timing and new questions", loc="left"); ygrid(ax)
     ax.legend([Patch(color=C["neutral"]), Patch(color=C["qwen_t"])], ["outside signals", "probe"],
-              loc="upper left", fontsize=6.8)
+              loc="upper left", fontsize=6.8, ncol=2, columnspacing=0.8, handlelength=1.2)
     fig.tight_layout(w_pad=1.2)
     save(fig, "fig_probe_robustness")
 
