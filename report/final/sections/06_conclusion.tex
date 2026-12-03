@@ -1,14 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This project asked whether a language model's internal activations can guide multi-agent debate. In
-Gemma-3-12B, they could not: probes on activations matched but did not exceed output-based signals,
-and after debate they largely reflected agreement with peers. Investigating that result showed why
-debate among copies of one model behaves much like voting, namely that their errors are strongly
-correlated and that agents decide largely while reading their peers. It also showed that a reasoning
-model is a better judge of answers than a producer of them. Returning to the activations with a
-reasoning model, I found that after reasoning the activations carry information about correctness
-that the model's outputs do not, and that using this information to compare the agents in a panel
-improves the panel's answer. These results support the original motivation of the project, with two
-qualifications: the useful signal appears only after reasoning, and it should be used to compare
-answers within a question rather than to judge each revision in isolation.
+This project began with an activation-based gate for multi-agent debate and ended with a broader lesson about answer selection. More independent attempts often supplied a correct answer without making the vote much better. Debate and stronger prompting did little to close that gap in Gemma. A reasoning model could select better candidates, but its advantage had to be weighed against using the same model to generate answers directly. In Qwen's thinking mode, internal probes provided an additional correctness signal and a promising, still unconfirmed improvement in panel selection.
+
+The practical question is therefore not simply whether more agents or more discussion improve reasoning. It is whether the system gains useful alternatives, can identify the best among them, and does so at a worthwhile cost. Measuring those steps separately made the original negative result informative and revealed where internal representations may yet help.

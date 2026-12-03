@@ -1,79 +1,21 @@
 \section{Introduction}
 \label{sec:intro}
 
-Multi-agent debate improves the reasoning of language models by having several agents answer a
-question independently and then critique and revise one another's answers \citep{du2024debate}. One
-way to view debate is as a search over possible solutions: several agents explore different lines
-of reasoning, whereas a single model follows only one. Debate also introduces new failure modes.
-Agents may conform to their peers, abandoning a correct answer after reading a confident but
-incorrect argument, and a group may converge on a shared error rather than correct it. Existing
-mitigations, such as debating only when the agents disagree or weighting agents by their expressed
-confidence, depend on the model's own account of its uncertainty \citep{eo2025necessary,
-lin2025confidence}, which is often poorly calibrated \citep{xiong2024uncertainty}. At the same time,
-work on the internal representations of language models suggests that their activations encode
-information about whether a statement or answer is correct, sometimes more reliably than their
-outputs \citep{azaria2023lying, burns2023latent, marks2023geometry}.
+When several language-model agents disagree, discussion can help them correct one another. It can also persuade a correct agent to adopt a mistake. A successful debate system therefore needs more than a way to exchange arguments: it needs a way to recognize which arguments deserve to change the answer.
 
-This project asked whether that internal information can be used to guide multi-agent debate. The
-original research question was:
+Multi-agent debate was proposed as a way to improve factuality and reasoning by having agents answer independently, read one another's responses, and revise \citep{du2024debate}. The appeal is straightforward. Different attempts may uncover different parts of a solution, and discussion may combine them. Yet agents sampled from the same model also share weaknesses. A confident explanation can spread an error as readily as it can resolve one. Agreement at the end of a debate is useful only to the extent that the process leading to it favors correct answers.
 
-\begin{quote}
-\emph{Can internal model activations distinguish beneficial answer revisions from harmful ones well
-enough to improve the final accuracy of a multi-agent debate system?}
-\end{quote}
+I began with a specific question: \emph{can a model's internal activations distinguish helpful revisions from harmful ones well enough to improve a debate's final answer?} Prior work suggested that activations can encode information about correctness that is not fully expressed in the model's output \citep{azaria2023lying,burns2023latent,zhang2025reasoningknow}. If that information remained available when an agent read its peers, a small classifier could potentially reject bad revisions without requiring another full model response.
 
-\noindent More broadly, I was interested in how information in a model's activations might be used
-to allocate effort within a debate: deciding when to debate at all, how much weight to give each
-agent's vote, or whether to freeze a confident agent's answer so that it cannot be overturned by a
-peer's flawed argument. These ideas follow a broader line of work on making agent decisions
-depend on the agent's own estimate of what it knows \citep{wang2025epistemic, eo2025necessary}.
+The first experiments did not support that approach. On 200 fresh questions, a Gemma-3-12B activation probe selected exactly as many correct answers as a matched output-confidence model. An apparent advantage in identifying helpful revisions also failed to reproduce. Rather than treating this as the end of the investigation, I examined the decisions surrounding the probe: what new answers debate produced, how agents responded to disagreement, and whether the final vote selected the best answer already available.
 
-The first test of the question, with three-agent debates of Gemma-3-12B on MMLU-Pro
-\citep{gemma3, wang2024mmlupro}, gave a negative result: linear probes on the model's activations
-selected correct answers no better than signals available from its outputs. Explaining that result
-led to three further analyses, each of which shaped the next experiment. I first examined why debate
-performed no better than simple majority voting, which pointed to strongly correlated errors among
-samples from the same model. I then examined when agents settle on a revised answer, and found that
-in debate the decision is usually made while the agent reads its peers, before it writes its own
-reasoning. Finally, I tested whether a different source of judgment could separate good revisions
-from bad ones, and found that a model with an explicit reasoning phase was much more effective than
-any output-based signal. Together these results motivated a return to the original question with a
-reasoning model, Qwen3-8B \citep{qwen3}, in which the model can be run with its reasoning mode
-enabled or disabled while the weights stay the same.
+That led to a broader organizing question: \emph{when extra model computation produces several answers, how much of its value is lost in choosing among them?} I studied three ways to make that choice. Debate lets each agent revise its own answer before a vote. A separate chooser explicitly compares the candidate solutions. An activation probe scores the agents' answers without generating another explanation. These approaches differ in what information they use, how much computation they require, and which errors they can correct.
 
-The main findings are as follows.
-
+Three findings organize the report:
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{Debate among copies of one model behaves much like voting, because their errors are
-  correlated.} For Gemma-3-12B, debate and independent sampling at matched cost were within about two
-  percentage points of each other. Plurality-vote accuracy rose only from 66.7\% with three answers to
-  67.8\% with ten, while the share of questions with at least one correct answer reached 81.5\%. Ten
-  samples carried about as much independent evidence as 1.4 independent votes, and different model
-  families shared errors about half as often as samples from the same model.
-  \item \textbf{Debating agents largely decide while reading.} Among agents that changed their answer,
-  the new answer could be read from the model before it wrote any of its revision in 77\% of cases,
-  compared with 15\% when the agent reconsidered alone. The same pattern held for Qwen3-8B's thinking
-  traces, and the order in which peers were presented affected which answer was adopted.
-  \item \textbf{A reasoning model is a better verifier than generator.} Choosing among candidate
-  answers, Qwen3-8B with reasoning enabled selected the correct answer 10.4 percentage points more
-  often than it answered correctly on its own, and choosers that reasoned exceeded the plurality vote
-  of the same candidates by three to four points.
-  \item \textbf{After reasoning, activations carry information that outputs do not.} In Qwen3-8B with
-  reasoning enabled, linear probes on activations at the end of an agent's response ranked correct
-  above incorrect answers to the same question with an AUROC of 0.64, compared with 0.55 for all
-  output-based signals combined, including agreement with peers. The advantage held across seven
-  probe designs, appeared only after reasoning, and disappeared with reasoning disabled once peer
-  agreement was taken into account. A fixed accept-or-reject threshold on the probe did not improve
-  the panel, but using the probe to compare answers within a panel raised accuracy on disputed
-  questions from 40.2\% to 45.5\%.
+\item \textbf{More answers exposed a selection problem.} For Gemma, increasing the number of independent answers from three to ten substantially improved coverage---the fraction of questions with at least one correct answer---but barely improved the vote. One round of standard or structured debate performed similarly to additional independent sampling.
+\item \textbf{Explicit comparison helped, but its cost mattered.} A thinking-enabled Qwen model improved on the vote of weaker candidates. In most conditions, however, it was more effective to spend the same time sampling the stronger model directly. Choosing among five of its own answers provided a small, reliable gain.
+\item \textbf{Internal signals became useful in the reasoning-model setting.} Qwen's thinking-mode activations distinguished correct from incorrect answers better than the tested output controls. Turning this signal into a final panel answer produced a promising exploratory result, with a separate follow-up leaving its practical benefit unresolved.
 \end{enumerate}
 
-Several papers on closely related questions appeared while this project was under way. I discuss
-them in \cref{sec:related} and return to them in \cref{sec:discussion}, distinguishing the prior work
-that motivated the project from concurrent work that reported similar patterns in other settings.
-
-The rest of the paper is organized as follows. \Cref{sec:related} reviews related work.
-\Cref{sec:methods} describes the debate protocol, the measurements, and the four studies.
-\Cref{sec:results} presents the results in the order in which the investigation developed, and
-\cref{sec:discussion} returns to the research question, relates the findings to concurrent work, and
-discusses limitations and future directions.
+The progression matters to the interpretation. The Gemma results show that a correctness probe can fail at selection even when its scores contain information about correctness overall. The chooser study establishes that better selection is possible, but sets a demanding cost comparison. The final study returns to the original proposal with that distinction in view: detecting correctness and improving the group decision are separate achievements, and both need to be measured.

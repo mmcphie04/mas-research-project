@@ -1,24 +1,3 @@
 \begin{abstract}
-\noindent
-Multi-agent debate, in which several language-model agents answer a question and then revise their
-answers after reading one another's reasoning, has been proposed as a way to improve reasoning.
-Agents can also abandon correct answers in favor of incorrect peers, and methods for deciding which
-revisions to trust typically rely on the model's stated confidence, which is often poorly
-calibrated. This project asked whether a model's internal activations contain information that can
-guide debate more reliably. I studied debate on the MMLU-Pro benchmark with Gemma-3-12B and with
-Qwen3-8B, the latter with its reasoning mode enabled and disabled. In Gemma-3-12B, linear probes on
-activations predicted answer correctness no better than output-based signals, and after debate they
-largely reflected agreement with peers. Analysis of this result showed that answers sampled from one
-model share most of their errors, that debate performs comparably to majority voting at equal
-compute, and that agents typically settle on a revised answer while reading their peers, before
-writing their own reasoning. A reasoning model was a substantially better verifier than generator:
-when choosing among candidate answers, it selected the correct one 10 percentage points more often
-than it answered correctly on its own. In the reasoning model, activations recorded at the end of
-reasoning distinguished correct from incorrect answers to the same question better than every
-output-based signal, including agreement with peers (within-question AUROC 0.64 vs.\ 0.55), across
-seven probe designs. Using these probe scores to select each panel's answer raised accuracy on
-disputed questions from 40\% to 46\%, while weighting votes by stated confidence had no effect. These
-results suggest that internal representations can guide multi-agent debate, but that the useful
-signal appears only after reasoning and is best used to compare answers within a question rather
-than to accept or reject revisions in isolation.
+Multi-agent debate gives language models several answers to consider, but it also creates a selection problem: which answers should survive the discussion? I began this project by asking whether internal activations could identify helpful and harmful revisions. With Gemma-3-12B on MMLU-Pro, activation probes did no better than output-based confidence models on fresh questions. Further experiments showed why selection deserved separate attention: increasing the pool from three to ten independent answers raised the chance that a correct answer was present from 75.0\% to 81.5\%, while voting accuracy rose only from 66.7\% to 67.8\%. Debate and more structured revision prompts did not reliably close this gap. I then tested explicit comparison of candidate solutions on 2,900 held-out questions. Qwen3-8B with thinking enabled improved on the candidates' vote, but usually fell short of spending the same compute on its own independent answers. Choosing among five of its own answers was an exception, improving accuracy by 1.3 percentage points. Finally, I returned to activation probes in Qwen debates. In thinking mode, probes ranked correct above incorrect answers to the same question with an area under the receiver operating characteristic curve of 0.64, compared with 0.55 for the tested output and peer-agreement baseline. An exploratory answer-selection rule improved accuracy on disputed panels from 40.2\% to 45.5\%; a small follow-up did not establish that gain. The results distinguish three problems that debate combines: producing useful alternatives, evaluating them, and turning those evaluations into a group answer.
 \end{abstract}

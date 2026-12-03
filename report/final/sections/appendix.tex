@@ -1,9 +1,9 @@
 \section{Prompts}
 \label{app:prompts}
 
-The templates below are reproduced from the experiment code. Text in braces is filled in at run time.
+The templates below show the 250-word protocol used in the later collections. The early Gemma pilot and validation used a 150-word instruction. Text in braces is filled in at run time.
 
-\paragraph{System prompt (all agents).}
+\paragraph{System prompt (later Gemma and Qwen collections).}
 \begin{small}
 \begin{verbatim}
 You are answering a multiple-choice question that may require several steps
@@ -101,8 +101,7 @@ where N is the number of the candidate (1 to {m}).
 \end{verbatim}
 \end{small}
 
-\paragraph{Forced-answer readout.} The text ``\texttt{\textbackslash nFinal answer: (}'' is appended
-to the context, and the next-token probabilities over the option letters are read.
+\paragraph{Forced-answer readouts.} The Gemma answer-prediction replication appends a blank line followed by \texttt{Answer: (} to prefixes ending before the stated answer. Qwen thinking curves close the thinking block and append \texttt{Final answer: (}. Other stored readouts use the latter prefix. The curves never include the answer letter they are intended to predict.
 
 \clearpage
 \section{Study 3 arms}
@@ -118,12 +117,12 @@ candidates are drawn; the chooser sees one rationale per distinct answer.}
 \toprule
 Arm & Chooser & Pool & Description \\
 \midrule
-Self-choice: Qwen-think (5) & Qwen-think & 5 Qwen-think & Chooses among its own reasoned answers. \\
-Self-choice: Qwen-think (10) & Qwen-think & 10 Qwen-think & Follow-up arm with a larger pool. \\
+Self-choice: Qwen-thinking (5) & Qwen-thinking & 5 Qwen-thinking & Chooses among its own reasoned answers. \\
+Self-choice: Qwen-thinking (10) & Qwen-thinking & 10 Qwen-thinking & Follow-up arm with a larger pool. \\
 Self-choice: Qwen (5), (10) & Qwen & 5 or 10 Qwen & Chooses among its own answers without reasoning. \\
 Self-choice: Gemma (5), (10) & Gemma & 5 or 10 Gemma & Chooses among its own answers without reasoning. \\
-Qwen-think picks among 5 / 10 Qwen & Qwen-think & 5 or 10 Qwen & Reasons to choose among answers produced without reasoning. \\
-Qwen-think picks among 5 Gemma + 5 Qwen & Qwen-think & 5 Gemma, 5 Qwen & Reasons to choose among answers from two families. \\
+Qwen-thinking picks among 5 / 10 Qwen & Qwen-thinking & 5 or 10 Qwen & Reasons to choose among answers produced without reasoning. \\
+Qwen-thinking picks among 5 Gemma + 5 Qwen & Qwen-thinking & 5 Gemma, 5 Qwen & Reasons to choose among answers from two families. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -140,31 +139,33 @@ over the chooser model's own voting at equal measured GPU time. P3: chooser accu
 model's single-answer accuracy, on questions whose candidates include a right and a wrong answer.
 $^*$Headline arm, chosen on development questions. $^\dagger$Follow-up arm run after the main analysis.}
 \label{tab:study3}
+\footnotesize
 \setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Arm & Accuracy & P1 & P2 & P3 & GPU-s \\
 \midrule
-Qwen-think picks among 10 Qwen$^*$ & 69.3 & 3.9 [2.7, 5.1] & $-$2.1 [$-$3.3, $-$1.0] & 2.1 [$-$0.4, 4.5] & 3.20 \\
-Qwen-think picks among 5 Qwen & 68.5 & 3.3 [2.2, 4.4] & $-$2.9 [$-$4.1, $-$1.7] & 3.1 [0.2, 6.1] & 2.41 \\
-Qwen-think picks among 5 Gemma + 5 Qwen & 70.9 & 3.0 [1.7, 4.4] & $-$0.7 [$-$1.9, 0.5] & 3.0 [1.0, 5.1] & 4.92 \\
-Self-choice: Qwen-think (5) & 72.9 & 1.3 [0.3, 2.3] & 1.3 [0.4, 2.3] & 10.4 [6.5, 14.3] & 3.82 \\
-Self-choice: Qwen-think (10)$^\dagger$ & 72.2 & 0.6 [$-$0.4, 1.7] & 0.6 [$-$0.4, 1.7] & 6.3 [2.9, 9.6] & 6.71 \\
-Self-choice: Qwen (5) & 65.4 & 0.1 [$-$1.0, 1.3] & $-$0.1 [$-$1.3, 1.0] & 7.2 [3.7, 10.8] & 0.45 \\
-Self-choice: Qwen (10) & 64.5 & $-$1.0 [$-$2.3, 0.3] & $-$1.0 [$-$2.3, 0.3] & 3.2 [0.1, 6.2] & 0.81 \\
-Self-choice: Gemma (5) & 60.1 & $-$1.9 [$-$3.1, $-$0.6] & $-$2.5 [$-$3.7, $-$1.2] & 2.6 [$-$0.7, 5.9] & 1.88 \\
-Self-choice: Gemma (10) & 59.8 & $-$2.8 [$-$4.2, $-$1.4] & $-$2.8 [$-$4.2, $-$1.4] & 1.3 [$-$1.5, 4.0] & 3.17 \\
+Thinking selects 10 Qwen$^*$ & 69.3 & 3.9 [2.7, 5.1] & $-$2.1 [$-$3.3, $-$1.0] & 2.1 [$-$0.4, 4.5] & 3.20 \\
+Thinking selects 5 Qwen & 68.5 & 3.3 [2.2, 4.4] & $-$2.9 [$-$4.1, $-$1.7] & 3.1 [0.2, 6.1] & 2.41 \\
+Thinking selects mixed 10 & 70.9 & 3.0 [1.7, 4.4] & $-$0.7 [$-$1.9, 0.5] & 3.0 [1.0, 5.1] & 4.92 \\
+Thinking self-choice (5) & 72.9 & 1.3 [0.3, 2.3] & 1.3 [0.4, 2.3] & 10.4 [6.5, 14.3] & 3.82 \\
+Thinking self-choice (10)$^\dagger$ & 72.2 & 0.6 [$-$0.4, 1.7] & 0.6 [$-$0.4, 1.7] & 6.3 [2.9, 9.6] & 6.71 \\
+Qwen self-choice (5) & 65.4 & 0.1 [$-$1.0, 1.3] & $-$0.1 [$-$1.3, 1.0] & 7.2 [3.7, 10.8] & 0.45 \\
+Qwen self-choice (10) & 64.5 & $-$1.0 [$-$2.3, 0.3] & $-$1.0 [$-$2.3, 0.3] & 3.2 [0.1, 6.2] & 0.81 \\
+Gemma self-choice (5) & 60.1 & $-$1.9 [$-$3.1, $-$0.6] & $-$2.5 [$-$3.7, $-$1.2] & 2.6 [$-$0.7, 5.9] & 1.88 \\
+Gemma self-choice (10) & 59.8 & $-$2.8 [$-$4.2, $-$1.4] & $-$2.8 [$-$4.2, $-$1.4] & 1.3 [$-$1.5, 4.0] & 3.17 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \small
 \caption{Study 4, all conditions (Qwen3-8B, disputed three-agent panels, held-out). Change rate with
-95\% question-bootstrap interval; counts of helpful, harmful and wrong-to-wrong revisions; share of
-changed agents adopting the last-shown peer's answer.}
+95\% question-bootstrap interval; counts of helpful, harmful and wrong-to-wrong revisions; share adopting the last-shown peer's answer among changed agents who choose one of two different peer answers. Reconsideration covers a larger set of panels than the peer conditions; its aggregate rates are not a matched comparison.}
 \label{tab:study4}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
 Mode & Condition & Panels & Agents & Changed (\%) & Helpful & Harmful & W$\to$W & Last shown (\%) \\
@@ -179,14 +180,14 @@ On & Dissent & 393 & 1,179 & 47.5 & 213 & 140 & 207 & 61 \\
 On & Anonymized & 393 & 1,179 & 48.3 & 228 & 143 & 198 & 63 \\
 On & Alone & 1,539 & 4,617 & 10.0 & 223 & 93 & 144 & -- \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{Study 4 probes at the end of the response: within-question AUROC (out-of-fold, 95\%
-question-bootstrap intervals) for each probe design, each feature set, the design chosen within
+\caption{Study 4 probes: within-question AUROC (out-of-fold, 95\%
+question-bootstrap intervals) for each probe design, each feature set (including the two-position combination), the design chosen within
 cross-validation (``auto''), and the baselines.}
 \label{tab:probes}
 \setlength{\tabcolsep}{2.5pt}
@@ -218,3 +219,67 @@ Auto $-$ output + peer & 0.007 [$-$0.032, 0.047] & 0.011 [$-$0.102, 0.123] & 0.0
 \bottomrule
 \end{tabular}
 \end{table}
+
+
+
+\clearpage
+\section{Probe fitting and transfer checks}
+\label{app:probe-details}
+
+The seven probe designs were L2-regularized logistic regression, L1-regularized logistic regression, linear discriminant analysis with shrinkage, a difference-of-means direction, a within-question contrast direction, logistic regression after reduction to 64 principal components, and a one-hidden-layer neural network. Depending on the design and feature set, the larger inputs were reduced to at most 512 principal components. Standardization and dimension reduction were fitted on the training questions. Feature sets comprised a single final-position layer, all three final-position layers, or all three layers at both recorded positions. The inner split selected the model, features, and regularization; the outer split measured its performance.
+
+Within-question correctness comparisons pool eligible correct--incorrect pairs across responses to the same question, including different conditions and panels. They are not restricted to the three responses in one panel. Panel simulations supply the more direct test of answer selection. The output-plus-peer model used for the matched correctness selection comparison is the same target and aggregation rule as the probe; it is not necessarily the highest-scoring output rule among every exploratory variant.
+
+A separate fixed-threshold gate was tested with a single-layer regularized logistic probe, with its threshold chosen to maximize agent accuracy. It raised thinking-mode panel accuracy by 0.9 points [$-0.6$, $2.5$]. That analysis used a different fitting procedure from the later seven-design search, so its comparison with the relative rules cannot isolate the effect of the aggregation rule alone.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Frozen transfer check on 100 earlier development panels with thinking enabled. These questions were excluded from fitting the final models, but were not a new confirmatory collection. AUROC compares correct and incorrect answers within a question.}
+\label{tab:transfer}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Outcome & Estimate & 95\% interval \\
+\midrule
+Probe correctness AUROC & 0.610 & [0.501, 0.720] \\
+Output-plus-peer AUROC & 0.539 & [0.425, 0.628] \\
+Paired difference & 0.071 & [$-0.074$, 0.235] \\
+Final vote accuracy & 48.3\% & --- \\
+Probe-selected accuracy & 48.0\% & --- \\
+Paired accuracy difference & $-0.3$ points & [$-6.1$, 5.2] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Additional Gemma diagnostics}
+\label{app:gemma-extra}
+
+\Cref{fig:gemma-revisions-extra} shows the balance of helpful and harmful revisions and the growth of wrong consensus. The pooled gate analysis in \cref{fig:gemma-gates-extra} covers 1,016 panels from 422 questions across collections. Its intervals resample questions, keeping dependent panels together. The comparison with a perfect gate measures opportunity, not the performance of a deployable procedure.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{fig_revisions}
+\caption{Gemma main collection: helpful and harmful changes nearly balance, while wrong consensus can increase. The three-agent conditions have 600 revision opportunities and the five-agent conditions have 1,000. Thus, raw counts should be compared within panel size.}
+\label{fig:gemma-revisions-extra}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{fig_gemma_gate}
+\caption{Exploratory Gemma output-based gates. Gains are relative to accepting every revision. The perfect gate uses known correctness and supplies an upper reference; learned gates use grouped out-of-fold predictions.}
+\label{fig:gemma-gates-extra}
+\end{figure}
+
+The correctness correlation across repeated Gemma samples was estimated at 0.70 [0.64, 0.76]. Substituting it into $k/[1+(k-1)\rho]$ gives 1.36 [1.27, 1.47] for ten samples. This is a variance-equivalent sample-size summary for correctness indicators, not a claim that ten votes have the same accuracy or information content as 1.36 independent answers. Variation in question difficulty also contributes to the correlation. The main text therefore uses the observed voting and coverage curves to describe the practical limitation of sampling.
+
+\section{Chooser recovery and damage}
+\label{app:chooser-extra}
+
+\Cref{fig:chooser-recovery-extra} decomposes the chooser's effect relative to the candidate vote. Recovery counts cases where the vote is wrong and the chooser returns the correct candidate; damage counts cases where a correct vote is overturned. Their difference is the gain over voting. Headroom is the fraction of questions with a wrong vote but a correct candidate available. All three shares use all held-out questions as their denominator.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{fig_recovery}
+\caption{The chooser's gain is recovery minus damage. Larger candidate pools can add correct alternatives while also making selection harder. The background bar shows the recoverable voting errors; its colored portion shows how many the chooser fixes.}
+\label{fig:chooser-recovery-extra}
+\end{figure}
+
+The conditional recognition comparison in \cref{tab:study3} asks a different question. It retains only pools containing both a correct and an incorrect candidate, then compares chooser accuracy with the chooser model's single-answer accuracy on those questions. Qwen-thinkinging selecting among five of its own answers gains 10.4 points on that conditional measure. This comparison involves three chooser calls plus supplied candidate solutions; the smaller 1.3-point gain over compute-matched voting is the relevant practical result.
+
+\paragraph{Data and reproducibility.} Code, numerical summaries, and figure scripts are available at \url{https://github.com/mmcphie04/mas-research-project}. Raw activation archives are stored separately. This report revises the presentation of the committed results without changing their estimates.
