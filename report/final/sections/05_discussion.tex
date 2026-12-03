@@ -1,99 +1,32 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Returning to the research question}
+\subsection{The main bottleneck shifted from revision to selection}
 
-The research question asked whether internal activations can distinguish beneficial from harmful
-revisions well enough to improve a debate system's final accuracy. The answer depends on the model
-and on how the signal is used. In Gemma-3-12B and in Qwen3-8B without reasoning, the activations
-contained information about correctness, but not more than the outputs and the peers' answers
-already provided; after debate, they mostly reflected agreement with peers. In Qwen3-8B with
-reasoning enabled, activations at the end of the response carried information that no output-based
-signal provided, both about whether a final answer was correct and about whether a revision had
-helped. Used to compare the agents within a panel, that information improved the panel's answer.
+I started by treating harmful revisions as the central problem. The experiments broadened that view. Gemma's additional independent samples often contained a correct answer that the vote missed; debate changed which answers agents endorsed without reliably selecting better ones. The explicit chooser could recover some of those missed answers, but its extra reasoning had to compete with simply generating stronger answers. Finally, the Qwen probes supplied information that could potentially improve selection without another full comparison response.
 
-Two features of the result explain why the original design did not find it. First, the signal
-appears only after reasoning. Readouts and activations taken immediately after an agent reads its
-peers mostly encode which answer the agent will adopt, and the answer-prediction curves show that
-this choice is largely made while reading. Whatever additional information the activations hold is
-built during the reasoning that follows. Second, the signal is relative. It ranks answers to the same
-question well but varies in level from one question to the next, so a fixed threshold, as in the
-proposal's gate, accepts almost every revision. A rule that compares agents within a panel uses the
-signal in the same way it was measured.
+These are three distinct uses of computation. Generating another answer increases the supply of candidate solutions. Debate changes agents' judgments after exposure to one another. A selector decides which existing option to return. Their success should be measured against different immediate outcomes---coverage, helpful versus harmful changes, and selection accuracy---as well as the same final outcome of correctness per unit of compute. Treating them all as ``more reasoning'' obscures where a system gains or loses accuracy.
 
-The gate results also clarify the original idea of a conviction gate, which would freeze the answers
-of confident agents. For Gemma-3-12B, a conviction rule based on stated confidence changed accuracy
-by less than a point, because stated confidence mostly tracked question difficulty. The results of
-\cref{sec:probes} suggest that the same idea may work if the conviction signal is internal and
-relative: an agent whose post-reasoning probe score is high compared with its peers' is the one whose
-answer the panel should keep.
+This distinction also clarifies the original hypothesis. Internal activations can carry useful correctness information in a debate setting: the Qwen-thinking results support that claim beyond the tested output and peer controls. The stronger claim, that an activation-based policy reliably improves the panel's answer, has less support. Its most promising result came from comparing candidate answers within the panel, not from the original idea of independently approving or rejecting each revision. The small follow-up did not confirm a panel gain.
 
-\subsection{Relation to concurrent work}
+\subsection{Agreement, confidence, and correctness are different signals}
 
-Several findings of this project have parallels in work that appeared while it was under way. The
-observation that revised answers can be read from the model before the agent writes its
-justification was reported across three other open-weight models by \citet{batra2026convinced}.
-The near-equivalence of debate and voting among identical agents is consistent with the theoretical
-argument of \citet{choi2025debate} and with the comparisons of \citet{bertalanic2026consensus} and
-\citet{qian2026change}. The strong correlation of errors within a model and the weaker correlation
-across families agree with \citet{kim2025correlated}, and \citet{nguyen2026thinkmore} reported a
-correlation for Gemma-3-12B close to the intra-class correlation of 0.70 measured here. Order effects
-in debate were documented by \citet{xu2026order}. On the internal side, \citet{zhang2025reasoningknow}
-and \citet{yuan2026hidden} found that reasoning models encode the correctness of their answers in a
-linearly readable form, and \citet{ni2026silent} and \citet{huang2026believed} found that agents in
-discussion can represent positions that differ from what they state.
+Two Gemma findings show why these signals need to be separated. The probe changed its scores after peer exposure even when the answer itself stayed the same. Output confidence likewise looked more useful when comparing different questions than when comparing answers to one question. Both effects can make a score appear to judge correctness while being driven substantially by context or difficulty.
 
-This project adds two observations to that picture. The first is the contrast between modes of the
-same model: with reasoning disabled, the information in the activations beyond the outputs was
-largely social, reflecting what peers had said, while with reasoning enabled it went beyond the
-peers' answers. The second is that the signal can improve a debate panel's answer when it is used to
-compare agents rather than to gate revisions one at a time.
+Within-question evaluation addresses the decision the selector actually faces. It asks whether the score favors the right answer among the alternatives for this problem. The Qwen-thinking probe's advantage on that measure is therefore more relevant than a high pooled correctness score would be. Its output controls further show that the advantage is not fully explained by stated confidence, response length, or simple peer-agreement features. A richer output model could still improve those comparisons, especially if it evaluated the content of the rationale rather than its summary features.
 
-\subsection{Methodological notes}
+The answer-prediction curves address a separate question. They show that an agent's eventual choice is often already favored after reading its peers. A highly predictable answer can be either right or wrong. The useful next measurement is therefore the development of \emph{correctness discrimination} during the response: does later computation improve the ability to distinguish good choices from bad ones, even when the preferred answer barely changes? The final-position probe results make that question more interesting than simply asking when the answer first becomes decodable.
 
-Several methodological choices affected the conclusions. Evaluating signals within a question was
-the most important: confidence that appeared useful when pooled over questions (AUROC about 0.8) was
-much weaker for choosing among the answers to one question. Positive controls distinguished a
-position where the information was absent from one where the probe could not read anything; one
-planned position failed the control and was excluded. Comparing methods at equal measured compute
-changed the interpretation of the choosing results, in which most arms that beat their pool's vote
-did not beat the chooser model's own voting.
+\subsection{What the experiments establish, and where they stop}
 
-Small samples consistently overstated effects (\cref{fig:shrinkage}). The thinking judge chose
-correctly 85\% of the time on 88 development revisions and 75\% on 303 new ones, and the share of
-decisive revisions that were helpful in reasoning-mode debate fell from 70\% in the pilot to 60\% on
-held-out questions. These experiences are the reason the main analyses were fixed in advance and
-evaluated on held-out questions, and the reason the panel-level probe results, which were not fixed
-in advance, are described as exploratory.
+The strongest direct comparisons are the fresh Gemma validation and the 2,900-question chooser evaluation. The former gives a clear negative result for the original frozen selector. The latter shows a modest benefit from Qwen-thinking selecting among five of its own answers, alongside a broader cost advantage for sampling the stronger model directly. These findings stand independently of the later probe exploration.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_shrinkage}
-  \caption{Early estimates from small samples compared with larger follow-ups. Hollow points: the first
-  estimate; filled points: the estimate on new data. Bars are 95\% intervals (question bootstrap for the
-  judge; Wilson intervals for the shares of helpful revisions).}
-  \label{fig:shrinkage}
-\end{figure}
+The Qwen probe study explores several designs and panel rules on one main collection. Grouped, nested evaluation prevents training on the test questions, but does not turn the entire research process into a prespecified test. The frozen transfer check was small and reused earlier development questions. A new evaluation with the selection rule fixed in advance would be needed to establish the practical gain. The on/off comparison also combines a change in reasoning mode with changes in generated responses and the set of panels that disagree; it identifies a promising setting, rather than isolating a causal effect of thinking alone.
 
-\subsection{Limitations}
+The task scope is similarly concrete: multiple-choice MMLU-Pro questions, a small set of open-weight models, and one revision round. Multiple-choice options make both correctness and readouts unusually accessible. Open-ended tasks would need a way to group equivalent answers and evaluate their correctness. More rounds could also change the balance between finding new solutions and reinforcing existing agreement. Neither question is resolved by these experiments.
 
-The models had 8--12 billion parameters, and the internal signals may differ in larger models; prior
-work suggests that linear representations of truth become clearer with scale
-\citep{marks2023geometry}. All experiments used multiple-choice questions from a single benchmark,
-where answers can be compared exactly, and one round of revision. The probe was trained and evaluated
-on the same distribution of questions, panels and prompts, and its transfer to new settings was
-tested only on about 100 development panels, which confirmed the within-question signal but could not
-confirm the panel-level gain. The panel rules were designed after the fixed-threshold gate failed and
-should be tested on new data before being treated as established.
+\subsection{The most useful next experiment}
 
-\subsection{Future work}
+The next step would be a controlled choice among stopping, generating more independent answers, and running another discussion round from the same saved initial panels. Each action should be evaluated with both its ordinary vote and a fixed selector. This would separate the value of new candidates from the value of new judgments, while measuring the actual cost of each. Initial disagreement and confidence could first be used to report conditional gains; a learned action policy would be justified only if those gains vary predictably across questions.
 
-The most direct next step is to test the probe-based panel rule on a large set of new questions, with
-the rule and probe fixed in advance. Several extensions follow from the results. A conviction gate
-based on relative probe scores, as discussed above, could protect correct agents from being persuaded
-by their peers. Internal signals could also guide the allocation of computation, for example by
-deciding whether to sample more answers, debate, or call a verifier based on how strongly the probe
-separates the existing candidates. Combining a reasoning verifier with internal signals, and debating
-in panels that mix model families, would address the correlated errors that limit voting. Finally,
-the same questions should be studied with larger models and on tasks with free-form answers, where
-the relation between generating answers and verifying them may differ.
+For internal selection, I would freeze the strongest simple probe and answer-level rule before collecting fresh panels. The essential comparisons are the final vote, the same rule using output features, and additional independent samples at matched cost. If the probe advantage survives, the next question is whether it can be measured earlier, allowing the system to spend less compute rather than merely select better after all responses have been generated. This follows directly from the results: establish that the signal improves a decision, then test whether it can improve the timing of that decision.
