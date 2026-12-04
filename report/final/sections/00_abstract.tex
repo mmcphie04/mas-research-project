@@ -9,16 +9,15 @@ guide debate more reliably. I studied debate on the MMLU-Pro benchmark with Gemm
 Qwen3-8B, the latter with its reasoning mode enabled and disabled. In Gemma-3-12B, linear probes on
 activations predicted answer correctness no better than output-based signals, and after debate they
 largely reflected agreement with peers. Analysis of this result showed that answers sampled from one
-model share most of their errors, that debate performs comparably to majority voting at equal
-compute, and that agents typically settle on a revised answer while reading their peers, before
-writing their own reasoning. A reasoning model was a substantially better verifier than generator:
-when choosing among candidate answers, it selected the correct one 10 percentage points more often
-than it answered correctly on its own. In the reasoning model, activations recorded at the end of
-reasoning distinguished correct from incorrect answers to the same question better than every
-output-based signal, including agreement with peers (within-question AUROC 0.64 vs.\ 0.55), across
-seven probe designs. Using these probe scores to select each panel's answer raised accuracy on
-disputed questions from 40\% to 46\%, while weighting votes by stated confidence had no effect. These
-results suggest that internal representations can guide multi-agent debate, but that the useful
-signal appears only after reasoning and is best used to compare answers within a question rather
-than to accept or reject revisions in isolation.
+model share most of their errors, that debate performs comparably to majority voting, and that agents
+typically settle on a revised answer while reading their peers, before writing their own reasoning. A
+reasoning model was a substantially better verifier than generator: when choosing among candidate
+answers, it selected the correct one 10 percentage points more often than it answered correctly on its
+own. In the reasoning model, activations recorded at the end of reasoning distinguished correct from
+incorrect answers to the same question better than every output-based signal, including agreement with
+peers (within-question AUROC 0.64 vs.\ 0.55), across seven probe designs. A fixed accept-or-reject
+threshold on the probe did not improve panel accuracy, but using the probe scores to compare the agents
+within a panel raised accuracy on disputed questions from 40\% to 46\%, while weighting votes by stated
+confidence had no effect. These results suggest that internal representations can usefully guide
+multi-agent debate once the model has reasoned.
 \end{abstract}

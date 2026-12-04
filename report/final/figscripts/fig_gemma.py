@@ -26,10 +26,10 @@ def voting_curve():
     neff = ex["3_correlated_errors"]["n_eff"]["10"]
     ks = list(range(3, 11))
     fig, ax = plt.subplots(figsize=(4.2, 3.0))
-    spec = [("At least one answer correct", C["ink2"], "-", [cov[str(k)]["coverage"] for k in ks]),
-            ("Plurality vote, if errors were independent", C["independent"], (0, (4, 2)),
+    spec = [("At least one of the k answers is correct", C["ink2"], "-", [cov[str(k)]["coverage"] for k in ks]),
+            ("Plurality vote is correct, if errors were independent", C["independent"], (0, (4, 2)),
              [vc[str(k)]["predicted_independent"] for k in ks]),
-            ("Plurality vote, observed", C["independent"], "-", [vc[str(k)]["observed"] for k in ks])]
+            ("Plurality vote is correct (observed)", C["independent"], "-", [vc[str(k)]["observed"] for k in ks])]
     handles = []
     for lab, col, ls, vals in spec:
         hollow = ls != "-"
@@ -45,7 +45,13 @@ def voting_curve():
     ax.set_xlim(2.7, 10.3)
     ax.set_ylim(39, 100)
     ax.set_xlabel("Number of independent answers (k)")
-    ax.set_ylabel("Questions (%)")
+    ax.set_ylabel("Share of questions (%)")
+    cv = [100 * cov[str(k)]["coverage"]["mean"] for k in ks]
+    ob = [100 * vc[str(k)]["observed"]["mean"] for k in ks]
+    ax.annotate("", xy=(10, ob[-1] + 0.6), xytext=(10, cv[-1] - 0.6),
+                arrowprops=dict(arrowstyle="<->", color=C["ink2"], lw=0.8, shrinkA=0, shrinkB=0))
+    ax.text(9.85, (cv[-1] + ob[-1]) / 2, "correct answer\npresent but\noutvoted", ha="right", va="center",
+            fontsize=7, color=C["ink2"], linespacing=1.0)
     ygrid(ax)
     fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.55, 0.98), ncol=1, borderaxespad=0)
     save(fig, "fig_voting_curve", 4.2)
@@ -168,7 +174,7 @@ def commitment_order():
     a1.set_ylim(0, 102)
     a1.set_xlabel("Share of the revision written (%)")
     a1.set_ylabel("Forced answer already equals\nthe final answer (%)")
-    panel_label(a1, "(a)", x=-0.13)
+    a1.set_title("(a) When is the new answer decided?", loc="left", pad=34)
     ygrid(a1)
     a1.legend(handles=[Line2D([], [], color=C["debate"], marker="o", ms=4, label="Debate, changed"),
                        Line2D([], [], color=C["debate"], ls=(0, (4, 2)), marker="o", mfc="white", ms=4, label="Debate, unchanged"),
@@ -188,19 +194,19 @@ def commitment_order():
                            for p, lab in (("val", "Validation"), ("pilot", "Pilot"))])
     a2.tick_params(axis="x", length=0)
     a2.set_ylim(0, 105)
-    a2.set_ylabel("Revisions (count)")
-    panel_label(a2, "(b)", x=-0.2)
+    a2.set_ylabel("Changed answers (count)")
+    a2.set_title("(b) Which peer's answer is adopted?", loc="left", pad=34)
     ygrid(a2)
-    a2.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=C["debate"], label="took the answer of the peer shown last"),
+    a2.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=C["debate"], label="adopted the answer of the peer shown last"),
                        plt.Rectangle((0, 0), 1, 1, fc=tint(C["debate"], 0.55), ec=C["debate"], hatch="////", lw=0,
-                                     label="took the answer of the peer shown first")],
+                                     label="adopted the answer of the peer shown first")],
               loc="lower center", bbox_to_anchor=(0.45, 1.02), handlelength=1.2, fontsize=7.2)
     save(fig, "fig_commitment_order", WIDE)
 
 
-SIGNALS = [("ii_response_logprob_mean", "(a) Token log-probability"),
-           ("iii_verbalized_confidence", "(b) Stated confidence"),
-           ("iv_peer_exposure", "(c) Readout after reading")]
+SIGNALS = [("ii_response_logprob_mean", "(a) Mean token\nlog-probability"),
+           ("iii_verbalized_confidence", "(b) Stated confidence\n(0–100)"),
+           ("iv_peer_exposure", "(c) Answer probability after\nreading peers")]
 SETS = [("pool first 10", "independent", "10 independent answers"), ("debate3 post-debate", "debate", "Debate, 3 agents"),
         ("structured3 post-debate", "structured", "Structured, 3 agents"), ("debate5 post-debate", "debate", "Debate, 5 agents"),
         ("structured5 post-debate", "structured", "Structured, 5 agents")]
@@ -233,7 +239,7 @@ def confidence_auroc():
     fig.legend(handles=[Line2D([], [], color=C["ink2"], marker="o", mfc="white", ls="none", ms=5,
                                label="ordinary AUROC (pooled over questions)"),
                         Line2D([], [], color=C["ink2"], marker="o", ls="none", ms=5, label="within-question AUROC")],
-               loc="lower center", bbox_to_anchor=(0.55, 0.99), ncol=2, borderaxespad=0)
+               loc="upper center", bbox_to_anchor=(0.55, -0.02), ncol=2, borderaxespad=0)
     save(fig, "fig_confidence_auroc", WIDE)
 
 
@@ -286,12 +292,12 @@ def gemma_probe():
     a1.tick_params(axis="x", length=0)
     a1.set_xlim(-0.5, 2.0)
     a1.set_ylim(-1.3, 1.0)
-    a1.set_ylabel("Change in probe score,\nafter − before debate")
-    a1.set_xlabel("Initial agreement in the panel")
+    a1.set_ylabel("Change in probe score (log-odds\nof correct), after − before debate")
+    a1.set_xlabel("Agreement in the panel before debate")
+    a1.set_title("(a) Agents who kept their answer", loc="left")
     a1.legend(handles=[Line2D([], [], color=C["debate"], marker="o", ls="none", ms=6, label="kept a right answer"),
                        Line2D([], [], color=C["debate"], marker="o", mfc="white", ls="none", ms=6, label="kept a wrong answer")],
               loc="upper right", handletextpad=0.3, fontsize=7.2)
-    panel_label(a1, "(a)", x=-0.2)
     ygrid(a1)
     dmu = {c: s[c]["disputed_minus_unanimous"] for c in ("debate", "self_reconsider", "independent")}
     ctrl = [("debate", "Debate", "debate"), ("self_reconsider", "Recon-\nsideration", "reconsideration"),
@@ -306,7 +312,7 @@ def gemma_probe():
     a2.set_xlim(-0.5, 2.5)
     a2.set_ylim(-1.5, 0.5)
     a2.set_ylabel("Mean score change, disputed\nminus unanimous panels")
-    panel_label(a2, "(b)", x=-0.25)
+    a2.set_title("(b) All agents, by condition", loc="left")
     ygrid(a2)
     save(fig, "fig_gemma_probe", WIDE)
 

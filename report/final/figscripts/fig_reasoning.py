@@ -56,10 +56,10 @@ def curves():
             a1.plot(x, [100 * y["mean"] for y in ys], color=col, ls=ls, marker="o", ms=3.5,
                     mfc=col if kind == "changed" else "white", mec=col)
     a1.set_xticks([0, 25, 50, 75, 100])
-    a1.set_xlabel("Share of the thinking trace read (%)")
-    a1.set_ylabel("Probability on the final answer (%)")
+    a1.set_xlabel("Share of the thinking trace written (%)")
+    a1.set_ylabel("Readout probability on the\nagent's final answer (%)")
+    a1.set_title("(a) When is the answer decided?", loc="left", pad=34)
     a1.set_ylim(0, 102)
-    panel_label(a1, "(a)", x=-0.14)
     ygrid(a1)
     a1.legend(handles=[Line2D([], [], color=C["peer"], marker="o", ms=3.5, label="Debate, changed"),
                        Line2D([], [], color=C["peer"], ls=(0, (4, 2)), marker="o", mfc="white", ms=3.5, label="Debate, kept"),
@@ -80,7 +80,7 @@ def curves():
     a2.set_xlim(-0.5, 1.5)
     a2.set_ylim(40, 75)
     a2.set_ylabel("Changed agents taking the\nlast-shown peer's answer (%)")
-    panel_label(a2, "(b)", x=-0.2)
+    a2.set_title("(b) Which peer's answer is adopted?", loc="left", pad=40)
     ygrid(a2)
     a2.legend(handles=[Line2D([], [], color=C["peer"], marker=mk, ls="none", ms=6, label=lab) for _, mk, lab in arms],
               loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=1, handletextpad=0.3, fontsize=7.2)

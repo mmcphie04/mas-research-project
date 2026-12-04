@@ -36,7 +36,7 @@ def within_question():
     ax.set_xlim(-0.6, nq - 0.4)
     ax.set_ylim(0.3, 1.05)
     ax.set_xlabel("Questions, ordered from easiest to hardest")
-    ax.set_ylabel("Confidence signal")
+    ax.set_ylabel("Confidence signal\n(e.g. stated confidence)")
     ax.legend(handles=[Line2D([], [], color=C["gemma"], marker="o", ls="none", label="correct answer"),
                        Line2D([], [], color=C["neutral"], marker="x", ls="none", label="incorrect answer")],
               loc="lower left", ncol=2)
@@ -67,8 +67,7 @@ def families():
     a1.tick_params(length=0)
     for s in a1.spines.values():
         s.set_visible(False)
-    a1.set_title("Same wrong answer when\nboth answers are wrong", loc="left")
-    panel_label(a1, "(a)", x=-0.25, y=1.12)
+    a1.set_title("(a) Same wrong answer, when\ntwo answers are both wrong", loc="left")
     rows = [("Llama-3.1-8B", res["llama"]["accuracy"]["pooled"], C["llama"], "391 revisions"),
             ("Gemma-3-12B", res["gemma"]["accuracy"]["pooled"], C["gemma"], "391 revisions"),
             ("Qwen3-8B", res["qwen3"]["accuracy"]["pooled"], C["qwen_nt"], "391 revisions"),
@@ -80,13 +79,13 @@ def families():
                     mfc="white" if "development" in lab else col, mew=1.3)
         a2.text(100 * d["hi"] + 1.2, y, n, va="center", fontsize=7, color=C["ink2"])
     a2.axvline(50, color=C["ink2"], ls=(0, (3, 2)), lw=0.8)
+    a2.text(50.8, -0.45, "chance", fontsize=7, color=C["ink2"], va="center")
     a2.set_yticks(range(len(rows)), [r[0] for r in rows])
     a2.set_xlim(40, 112)
     a2.set_xticks([40, 50, 60, 70, 80, 90, 100])
     a2.set_ylim(-0.6, len(rows) - 0.4)
     a2.set_xlabel("Judge picks the correct one of\nthe original and revised answers (%)")
-    a2.set_title("Judging Gemma's revisions", loc="left")
-    panel_label(a2, "(b)", x=-0.02, y=1.02)
+    a2.set_title("(b) Judging Gemma's revisions", loc="left")
     xgrid(a2)
     save(fig, "fig_families", WIDE)
 
@@ -116,7 +115,7 @@ def shrinkage():
     ax.set_yticks(range(len(items)), [i[0] for i in items[::-1]])
     ax.set_xlim(40, 100)
     ax.set_ylim(-0.75, len(items) - 0.35)
-    ax.set_xlabel("Proportion (%)")
+    ax.set_xlabel("Estimated value (%) of the quantity named on each row")
     xgrid(ax)
     ax.legend(handles=[Line2D([], [], color=C["ink2"], marker="o", mfc="white", ls="none", label="first, smaller sample"),
                        Line2D([], [], color=C["qwen_t"], marker="o", ls="none", label="larger follow-up")],

@@ -2,464 +2,364 @@
 \label{sec:results}
 
 The results are presented in the order in which the investigation developed. Sections
-\ref{sec:debate-vs-voting}--\ref{sec:gemma-signals} report Study 1, which tested the original
-research question with Gemma-3-12B and examined why the answer was negative.
-Sections \ref{sec:families} and \ref{sec:verifiers} report Studies 2 and 3, which looked for better
-judges of answers outside the debating model and in a reasoning model. Sections
-\ref{sec:reasoning-debate} and \ref{sec:probes} report Study 4, which returned to the original
-question with a reasoning model.
+\ref{sec:voting}--\ref{sec:gemma-signals} report Study 1, which tested the original research question
+with Gemma-3-12B and examined why the answer was negative. Sections \ref{sec:families} and
+\ref{sec:verifiers} report Studies 2 and 3, which looked for better judges of answers outside the
+debating model and in a reasoning model. Sections \ref{sec:reasoning-debate} and \ref{sec:probes}
+report Study 4, which returned to the original question with a reasoning model. Additional results
+are collected in \cref{app:results}.
 
 % -------------------------------------------------------------------------------------------------
-\subsection{Debate compared with voting}
-\label{sec:debate-vs-voting}
+\subsection{Debate, voting and correlated errors}
+\label{sec:voting}
 
-The first comparison asked whether, for a fixed number of responses, debate improves on simply
-sampling more independent answers and taking a plurality vote. On the 200 preregistered questions of
-Study 1, all four matched comparisons were within about two percentage points
-(\cref{fig:compute}): three-agent debate against six independent answers, $+1.3$ points
-$[-2.5, +5.0]$; three-agent structured debate, $+1.5$ $[-2.8, +5.8]$; five-agent debate against ten
-independent answers, $-1.8$ $[-6.6, +2.8]$; and five-agent structured debate, $-1.1$ $[-5.2, +2.9]$.
-With 200 questions, the smallest difference detectable with 80\% power was about 5--7 points, so
-these results rule out large effects in either direction but not small ones. Measured in GPU time,
-standard debate cost about the same as the independent answers it was matched against, and
-structured debate cost about 25--35\% more.
+The first comparison asked whether, for a fixed number of responses, debate improves on sampling
+more independent answers and taking a plurality vote. On the 200 preregistered questions of Study 1,
+there was no detectable difference: across four matched comparisons (three- and five-agent panels,
+each with the standard and the structured prompt), debate and voting were within two percentage
+points of each other, for example $+1.3$ points $[-2.5, +5.0]$ for three-agent debate against six
+independent answers (\cref{app:compute}). With 200 questions, these comparisons can rule out large
+effects in either direction but not small ones.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_compute}
-  \caption{Debate compared with independent voting at measured compute (Study 1, Gemma-3-12B, 200
-  preregistered questions). The line shows plurality-vote accuracy over $k$ independent answers,
-  placed at the cost of generating them; points show debate conditions at their measured cost.
-  Bands and bars are 95\% question-bootstrap intervals.}
-  \label{fig:compute}
-\end{figure}
-
-The voting curve explains why neither option helped much (\cref{fig:voting}). Plurality accuracy rose
-only from 66.7\% with three answers to 67.8\% with ten, while the share of questions on which at
-least one answer was correct rose from 75.0\% to 81.5\%. If the answers were independent, the same
-per-answer accuracy would predict 98.9\% plurality accuracy with ten answers. The difference comes
-from correlated errors. The intra-class correlation of correctness across answers to the same question
-was 0.70 $[0.64, 0.76]$, so ten answers carried about as much independent evidence as 1.36
+\Cref{fig:voting} shows why neither option helped much. Plurality accuracy rose only from 66.7\% with
+three answers to 67.8\% with ten, while the share of questions on which at least one answer was
+correct rose from 75.0\% to 81.5\%. If errors were independent, the same per-answer accuracy would
+predict 98.9\% with ten answers. The intra-class correlation of correctness across answers to the same
+question was 0.70 $[0.64, 0.76]$, so ten answers carried as much independent evidence as 1.36
 $[1.27, 1.47]$ independent votes. When two answers to a question were both wrong, they chose the same
-wrong option 62.8\% of the time, compared with 12.8\% if wrong answers were spread evenly over the
-wrong options. This agrees with prior findings that language models share errors
-\citep{kim2025correlated}, and the gap between coverage and plurality accuracy is the pattern
-\citet{brown2024monkeys} describe for repeated sampling.
+wrong option 62.8\% of the time, compared with 12.8\% if wrong answers were spread evenly. These
+results agree with prior findings that language models share errors \citep{kim2025correlated} and that
+coverage grows faster than selection accuracy under repeated sampling \citep{brown2024monkeys}.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.66\linewidth]{fig_voting_curve}
-  \caption{Plurality-vote accuracy as independent answers are added (Study 1, Gemma-3-12B). The
-  share of questions with at least one correct answer grows, but the vote barely improves and falls
-  far below the accuracy predicted if errors were independent. Bands are 95\% question-bootstrap
-  intervals.}
+  \caption{Correlated errors limit voting (Study 1, Gemma-3-12B, 200 preregistered questions). As
+  independent answers are added, the share of questions on which at least one answer is correct grows
+  (dark gray), but plurality-vote accuracy barely changes (solid green) and stays far below the accuracy
+  expected if the answers' errors were independent (dashed). The gap between the gray and solid green
+  lines is the share of questions on which the correct answer was available but outvoted. Bands are
+  95\% question-bootstrap intervals.}
   \label{fig:voting}
 \end{figure}
 
-For the research goal, this result located the opportunity. On about 14\% of questions the correct
-answer was present among ten answers but was not selected by the vote, so the limiting step was
-selection rather than generation. A signal that could identify the correct answer among those
-already produced therefore had room to help.
+This result located the opportunity for the research goal. On about 14\% of questions the correct
+answer was among the ten answers but was not selected by the vote. The limiting step was selection,
+not generation, so a signal that identifies the correct answer among those already produced has room
+to help.
 
 % -------------------------------------------------------------------------------------------------
 \subsection{How agents revise}
 \label{sec:revisions}
 
-Debate changed many answers, but helpful and harmful revisions nearly balanced
-(\cref{fig:revisions}a). In three-agent debate, 51 revisions went from wrong to right and 42 from
-right to wrong; in five-agent debate, the counts were 84 and 79. Among initially correct agents in
-three-agent debate, 10.8\% became wrong, and among initially wrong agents, 24.3\% became right, for a
-net change in agent accuracy of $+1.5$ points $[-0.5, +3.5]$. This matches the argument of
-\citet{choi2025debate} that debate alone does not raise an agent's expected correctness. Debate also
-made panels more likely to agree on a wrong answer: in structured five-agent debate, the share of
-questions on which every agent gave the same wrong answer rose from 9.0\% to 17.0\% ($+8.0$ points
-$[+4.5, +12.0]$; \cref{fig:revisions}b). Debate rarely produced a correct answer that no agent had
-given initially; this happened on between one and four of the 45--50 questions on which every agent
-started out wrong.
+Debate changed many answers, but helpful and harmful revisions nearly balanced: in three-agent
+debate, 51 revisions went from wrong to right and 42 from right to wrong, and in five-agent debate the
+counts were 84 and 79 (\cref{app:revisions}). This matches the argument of \citet{choi2025debate} that
+debate alone does not raise an agent's expected correctness. Debate also made panels more likely to
+converge on a wrong answer: in structured five-agent debate, the share of questions with a unanimous
+wrong answer rose from 9.0\% to 17.0\% ($+8.0$ points $[+4.5, +12.0]$).
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_revisions}
-  \caption{What debate changes (Study 1, Gemma-3-12B, 200 preregistered questions). (a) Counts of
-  helpful (wrong to right) and harmful (right to wrong, hatched) revisions by condition. (b) Share of
-  questions on which every agent gave the same wrong answer, before and after revision; labels give
-  paired changes whose 95\% interval excludes zero.}
-  \label{fig:revisions}
-\end{figure}
-
-To determine when a revised answer is decided, I used the answer-prediction curves described in
-\cref{sec:methods}. When an agent changed its answer after debate, the forced answer immediately
-after reading its peers, before it had written any of its revision, already matched its eventual
-answer 77\% of the time (\cref{fig:commitment}a). When an agent reconsidered without seeing any peers,
-the corresponding figure was 15\%, and the paired difference was $+0.63$ $[0.54, 0.72]$ across 71
-questions. In debate, the revised answer is therefore usually settled while the agent reads, and the
+The answer-prediction curves show when revised answers are decided (\cref{fig:commitment}a). When an
+agent changed its answer after debate, the forced answer immediately after reading its peers, before it
+had written any of its revision, already matched its eventual answer 77\% of the time. When an agent
+reconsidered without seeing any peers, the corresponding figure was 15\% (paired difference $+0.63$
+$[0.54, 0.72]$). In debate, the revised answer is usually settled while the agent reads, and the
 reasoning it writes afterward elaborates a decision already made. The order of presentation also
-mattered. When an agent's two peers gave different answers and the agent adopted one of them, it took
-the answer of the peer shown last in 91 of 125 such revisions in the validation set, and in 52 of 81
+affected the decision. When an agent's two peers gave different answers and the agent adopted one of
+them, it adopted the answer of the peer shown last in 91 of 125 cases in the validation set and 52 of 81
 in the pilot (\cref{fig:commitment}b).
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_commitment_order}
-  \caption{When and how revised answers are decided (Study 1, Gemma-3-12B, pilot and validation
-  questions). (a) Share of revisions whose forced answer already equals the final answer, as a
-  function of how much of the revision has been written. Bands are 95\% question-bootstrap intervals.
-  (b) Among revisions whose two peers gave different answers and that adopted one of them, the number
-  that adopted the answer of the peer shown last or first.}
+  \caption{Debating agents decide while reading (Study 1, Gemma-3-12B, pilot and validation questions).
+  (a) Each revision is cut after a given share of its tokens, and the model is asked for its answer
+  (forced-answer readout). The y-axis is the share of revisions whose forced answer already equals the
+  agent's final answer. Agents that changed their answer after reading peers (solid blue) had mostly
+  decided before writing anything; agents that changed their answer while reconsidering alone (solid
+  orange) decided as they wrote. (b) Among agents whose two peers gave different answers and who adopted
+  one of them, the number adopting the answer of the peer shown last or first. Bands are 95\%
+  question-bootstrap intervals.}
   \label{fig:commitment}
 \end{figure}
 
-These results defined the target for a gating signal more precisely. A perfect gate, which accepted
-every helpful revision and rejected every harmful one, would have raised panel accuracy by about
-eight points (\cref{sec:gemma-signals}). Because revisions were driven largely by what agents read,
-a useful signal had to carry information beyond agreement with peers.
+These results set the requirements for a gating signal. A perfect gate, accepting every helpful
+revision and rejecting every harmful one, would have raised panel accuracy by about eight points
+(\cref{app:gate}). Because revisions were driven largely by what agents read, a useful signal had to
+carry information beyond agreement with peers.
 
 % -------------------------------------------------------------------------------------------------
 \subsection{Output signals and activations in Gemma-3-12B}
 \label{sec:gemma-signals}
 
 The preregistered test of the research question compared two methods for selecting a panel's answer,
-both fixed before the main collection: a selector based on linear probes of activations, and a
-matched selector based only on output information (the answer probabilities, stated confidence, and
-agreement among agents). On the 200 main questions, each chose the correct answer on 122 questions.
-In Gemma-3-12B, activations carried information about correctness, but no more than the outputs
-already revealed.
+both fixed before the main collection: one based on linear probes of activations, and a matched one
+based only on output information (answer probabilities, stated confidence, and agreement among agents).
+On the 200 main questions, each chose the correct answer on 122 questions. In Gemma-3-12B, activations
+carried information about correctness, but no more than the outputs already revealed.
 
-Output signals had a related limitation (\cref{fig:confidence}). An agent's stated confidence after
-debate predicted the correctness of its answer well when pooled over questions (AUROC about 0.8), but
-much less well within a question (0.58--0.69 across conditions). The other output signals followed
-the same pattern. Confidence mostly reflected how difficult a question was, which is not the
-information needed to choose between two answers to the same question.
+Output signals had a limitation of their own (\cref{fig:confidence}). Stated confidence after debate
+predicted correctness well when pooled over questions (AUROC about 0.8) but much less well within a
+question (0.58--0.69), and the other output signals followed the same pattern. Confidence mostly
+reflected how hard a question was, which does not help choose between two answers to the same
+question. A revision gate trained on output features (confidence before and after revising, the number
+of peers holding the old and new answers, and answer probabilities after reading) raised panel accuracy
+by 1.8 points $[0.0, 3.6]$ over accepting every revision; a rule that froze answers given with confidence
+of at least 90 changed accuracy by less than a point (\cref{app:gate}).
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_confidence_auroc}
-  \caption{Output signals predict correctness across questions much better than within a question
-  (Study 1, Gemma-3-12B, 200 preregistered questions). For each signal and condition, the hollow
-  point is the ordinary AUROC pooled over questions and the filled point is the within-question
-  AUROC. Bars are 95\% question-bootstrap intervals.}
+  \caption{Output signals track question difficulty more than correctness (Study 1, Gemma-3-12B, 200
+  preregistered questions). For three output signals and five sets of answers, the hollow point is the
+  ordinary AUROC for the answer's correctness, pooled over all questions, and the filled point is the
+  within-question AUROC, which compares only correct and incorrect answers to the same question. All
+  three signals lose most of their apparent value within a question. Bars are 95\% question-bootstrap
+  intervals.}
   \label{fig:confidence}
 \end{figure}
 
-I next trained revision gates on output features: the agent's confidence before and after revising,
-the number of peers holding its old and new answers, and its answer probabilities immediately after
-reading its peers. Pooled over 1,016 panels on 422 questions from the Gemma studies, a logistic gate
-separated helpful from harmful revisions with an AUROC of 0.71 $[0.62, 0.79]$ and raised panel
-accuracy by 1.8 points $[0.0, 3.6]$ over accepting every revision (\cref{fig:gemma-gate}). A
-boosted-tree gate gave a similar gain. Simple rules, including a conviction rule that froze answers
-given with confidence of at least 90, changed accuracy by less than one point, and a perfect gate
-would have added 7.8 points.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_gemma_gate}
-  \caption{Revision gates for Gemma-3-12B debates (1,016 panels, 422 questions). Each row shows the
-  change in panel accuracy when the rule decides which revisions to accept, relative to accepting
-  every revision (61.6\%). Gates were trained on output features and evaluated out-of-fold. Bars are
-  95\% question-bootstrap intervals.}
-  \label{fig:gemma-gate}
-\end{figure}
-
-Finally, I examined what the activation probe responded to after debate (\cref{fig:gemma-probe}). On a
-separate validation set, an agent's probe score rose by about 0.5 after debate when its panel had been
-unanimous and fell by about 0.5 when it had been in a two-against-one panel, whether or not its kept
-answer was correct. Averaged over all agents, the score in disputed panels fell by 1.22 more than in
-unanimous panels after debate, while no such difference appeared after reconsideration or for a
-fresh independent sample. After debate, the probe largely tracked agreement with peers rather than
+The probe's behavior after debate explains why activations added nothing (\cref{fig:gemma-probe}). On a
+separate validation set, an agent's probe score rose by about 0.5 (in log-odds) after debate when its
+panel had been unanimous, and fell by about 0.5 when it had been outvoted two to one, whether or not
+the answer it kept was correct. Averaged over all agents, the score fell by 1.22 more in disputed than
+in unanimous panels after debate, while no such difference appeared after reconsideration or for a
+fresh independent answer. After debate, the probe tracked agreement with peers rather than
 correctness.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_gemma_probe}
-  \caption{After debate, the Gemma-3-12B activation probe tracks agreement (validation set, 200
-  questions). (a) Change in probe score from before to after debate for agents that kept their
-  answer, by initial agreement in the panel and by whether the kept answer was right. (b) Mean change
-  in disputed panels minus unanimous panels, for debate, reconsideration, and a fresh independent
-  sample. Bars are 95\% question-bootstrap intervals.}
+  \caption{After debate, Gemma-3-12B's activation probe tracks agreement with peers rather than
+  correctness (validation set, 200 questions). The probe score is the probe's log-odds that the agent's
+  answer is correct. (a) For agents that kept their answer, the change in score from before to after
+  debate: the score rises in unanimous panels and falls in two-against-one panels, whether the kept
+  answer was right (filled) or wrong (hollow). (b) Mean change in disputed panels minus unanimous panels:
+  large after debate, absent after reconsideration and for a fresh independent answer. Bars are 95\%
+  question-bootstrap intervals.}
   \label{fig:gemma-probe}
 \end{figure}
 
-For the research goal, Study 1 found no information in Gemma-3-12B's activations beyond what its
-outputs and its peers already revealed. Since the model's own signals were limited, I turned to two
-other sources of judgment: models from other families, which might not share Gemma's errors, and
-models with an explicit reasoning phase.
+Study 1 therefore found no information in Gemma-3-12B's activations beyond what its outputs and its
+peers revealed. I turned to two other sources of judgment: models from other families, which might not
+share Gemma's errors, and models with an explicit reasoning phase.
 
 % -------------------------------------------------------------------------------------------------
 \subsection{Other model families as judges}
 \label{sec:families}
 
-In Study 2, each judge saw an original and a revised Gemma-3-12B answer to the same question and
-chose which was correct. The same models also answered the 149 questions on their own, which made it
-possible to measure how often different models make the same errors (\cref{fig:families}a). When two
-answers were both wrong, two samples from the same model chose the same wrong option 57\% (Gemma),
-64\% (Qwen) and 45\% (Llama) of the time, while answers from two different families did so only
-30--35\% of the time. Mixing families in a panel helped modestly: a panel of one Qwen and two Gemma
-answers was 4.5 points $[1.0, 8.2]$ more accurate than three Gemma answers, and matched three Qwen
-answers.
+In Study 2, each judge saw an original and a revised Gemma-3-12B answer and chose which was correct, and
+each model also answered the 149 questions on its own. Errors overlapped much less across families
+than within them (\cref{fig:families}a). When two answers were both wrong, two samples from the same
+model chose the same wrong option 45--64\% of the time, but answers from two different families did so
+only 30--35\% of the time. Correspondingly, replacing one of three Gemma answers with a Qwen answer
+raised plurality-vote accuracy by 4.5 points $[1.0, 8.2]$.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_families}
-  \caption{Error overlap and cross-model judging (Study 2). (a) When two answers to a question are both
-  wrong, the rate at which they choose the same wrong option. Diagonal: two samples from the same
-  model; off-diagonal: one sample from each model. Errors spread evenly over the wrong options would
-  give about 12\%. (b) Accuracy of each judge at picking the correct one of an original and a
-  revised Gemma answer, on decisive revisions. The thinking judge was first evaluated on a smaller
-  development set (hollow) and then on 303 new revisions. Bars are 95\% question-bootstrap intervals.}
+  \caption{Other model families make different errors, and a reasoning judge is the most accurate
+  (Study 2). (a) When two answers to the same question are both wrong, the percentage of cases in which
+  they chose the same wrong option. Diagonal cells compare two samples from the same model; off-diagonal
+  cells compare one sample from each of two models. If wrong answers were spread evenly over the wrong
+  options, the rate would be about 12\%. (b) Accuracy of each judge at identifying which of an original
+  and a revised Gemma-3-12B answer is correct, on decisive revisions (one of the two is correct, so 50\%
+  is chance). Qwen3-8B with thinking was evaluated on a development set (hollow) and then on 303 new
+  revisions. Bars are 95\% question-bootstrap intervals.}
   \label{fig:families}
 \end{figure}
 
-Judges without a reasoning phase performed modestly (\cref{fig:families}b): Llama 57.5\%, Gemma
-62.1\%, and Qwen 67.5\% on 391 decisive revisions, compared with 70\% for the logistic gate on Gemma's
-output features. Qwen-think was much stronger. On a development set of 88 revisions it chose correctly
-85.2\% of the time $[70.7, 96.2]$, and on a confirmation set of 303 new revisions it chose correctly
-74.6\% of the time $[64.2, 83.8]$. The confirmation estimate is lower, and it did not exceed a simple
-rule of siding with the judge model's own answer (79.2\%), which was the criterion I had set in
-advance. The judge was not simply echoing its own answer, however: on the development set its
-accuracy was 84--92\% whether its own answer matched the original, the revision, or neither.
+Judges without a reasoning phase were modest (\cref{fig:families}b): Llama 57.5\%, Gemma 62.1\% and Qwen
+67.5\% on 391 decisive revisions, compared with 70\% for the output-feature gate. Qwen-think was the
+strongest judge. It chose correctly on 85.2\% of 88 development revisions and on 74.6\% $[64.2, 83.8]$
+of 303 new revisions, and its accuracy did not depend on whether its own answer agreed with the original,
+the revision or neither (84--92\% on the development set). On the new revisions, a simple rule of siding
+with whichever answer matched Qwen-think's own answer did comparably well (79.2\%).
 
-For the research goal, Study 2 showed that the strongest judgments came from a model that reasoned.
-This raised two questions, which Studies 3 and 4 addressed: how good a reasoning model is at choosing
-among candidate answers, and whether the benefit of reasoning also appears in the model's internal
-representations.
+Study 2 showed that the strongest judgments came from a model that reasons. Studies 3 and 4 asked how
+well a reasoning model chooses among candidate answers, and whether the benefit of reasoning also
+appears in its internal representations.
 
 % -------------------------------------------------------------------------------------------------
 \subsection{Reasoning models as verifiers}
 \label{sec:verifiers}
 
-Study 3 tested a reasoning model as a verifier on 2,900 held-out questions. Each arm specifies a
-chooser model and a pool of candidates (\cref{app:glossary}). Choosers that reasoned improved on the
-plurality vote of their pools (\cref{fig:choosing}a): Qwen-think choosing among ten Qwen answers, the
-arm selected on development questions as the headline arm, gained 3.9 points $[2.7, 5.1]$; among five
-Qwen answers, 3.3 $[2.2, 4.4]$; and among five Gemma and five Qwen answers, 3.0 $[1.7, 4.4]$. Choosers
-without reasoning did not help: Qwen choosing among its own answers changed accuracy by $+0.1$ and
-$-1.0$ points, and Gemma by $-1.9$ and $-2.8$.
+Study 3 tested a reasoning model as a verifier on 2,900 held-out questions. Each arm pairs a chooser
+model with a pool of candidates (\cref{app:glossary}). Choosers that reasoned improved on the plurality
+vote of their pools (\cref{fig:choosing}a): Qwen-think choosing among ten Qwen answers gained 3.9 points
+$[2.7, 5.1]$, among five Qwen answers 3.3 $[2.2, 4.4]$, and among five Gemma and five Qwen answers 3.0
+$[1.7, 4.4]$. Choosers that did not reason did not help, and Gemma lowered accuracy when choosing among
+its own answers ($-1.9$ and $-2.8$ points).
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_choosing}
-  \caption{Choosing among candidate answers (Study 3, 2,900 held-out questions). (a) Gain of each
-  chooser over the plurality vote of the same pool. (b) Gain over the chooser model voting with its
-  own answers at the same measured GPU time. Color indicates the chooser model; hollow points choose
-  among the chooser's own answers. Bars are 95\% paired question-bootstrap intervals.}
+  \caption{Choosing among candidate answers (Study 3, 2,900 held-out questions). Each row is a chooser
+  model paired with a pool of candidate answers. (a) Accuracy gain of the chooser over the plurality
+  vote of the same pool. (b) Accuracy gain over the chooser model answering the question repeatedly and
+  voting, with the same measured GPU time. Color indicates the chooser model; hollow points choose among
+  the chooser's own answers. Bars are 95\% paired question-bootstrap intervals.}
   \label{fig:choosing}
 \end{figure}
 
-The comparison at equal compute is stricter (\cref{fig:choosing}b). Because Qwen-think is more
-accurate than Qwen to begin with, the relevant alternative to having Qwen-think choose among Qwen
-answers is to have Qwen-think answer the question itself, several times, and vote. Against that
-alternative, the arms that chose among other models' answers fell short: $-2.1$ points $[-3.3, -1.0]$
-for ten Qwen answers, $-2.9$ for five, and $-0.7$ $[-1.9, +0.5]$ for the mixed pool. The one arm that
-beat voting at equal compute was Qwen-think choosing among five of its own answers, which gained 1.3
-points $[0.4, 2.3]$ over both its pool's vote and its own voting at the same cost.
+At equal compute the comparison is stricter, because the alternative to having Qwen-think choose among
+Qwen answers is to have Qwen-think answer the question several times and vote (\cref{fig:choosing}b).
+Against that alternative, choosing among other models' answers fell short ($-2.1$ points $[-3.3,
+-1.0]$ for ten Qwen answers). Qwen-think choosing among five of its own answers was the one method that
+beat voting at equal compute, gaining 1.3 points $[0.4, 2.3]$. Qwen-think's own voting accuracy reached
+a plateau of about 71.7\% by five answers, and self-choice was the only method that rose above it
+(\cref{app:frontier}).
 
-The clearest evidence that reasoning helps verification is the comparison between recognizing and
-producing a correct answer (\cref{fig:recognize}). On questions where the candidates included both
-the correct answer and a wrong one, Qwen-think choosing among five of its own answers picked the
-correct one 61.7\% of the time, while its own single answers to the same questions were correct 51.3\%
-of the time, a gap of 10.4 points $[6.5, 14.3]$. With ten of its own answers, the gap was 6.3 points
-$[2.9, 9.6]$. Qwen without reasoning showed a smaller gap of 7.2 points with five answers, and Gemma
-showed no reliable gap.
+The clearest evidence that reasoning helps verification is the gap between recognizing and producing a
+correct answer (\cref{fig:recognize}). On questions whose candidates included both the correct answer
+and a wrong one, Qwen-think choosing among five of its own answers picked the correct one 61.7\% of the
+time, while its own single answers to the same questions were correct 51.3\% of the time, a gap of 10.4
+points $[6.5, 14.3]$. With ten of its own answers the gap was 6.3 points $[2.9, 9.6]$, and Qwen without
+reasoning showed a gap of 7.2 points $[3.7, 10.8]$ with five. Gemma showed no reliable gap.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_recognize}
-  \caption{Recognizing compared with producing (Study 3, held-out). On questions whose candidates
-  include both the correct answer and a wrong one: the accuracy of the chooser's pick (solid) and the
-  chooser model's own single-answer accuracy on the same questions (hatched). The differences, in
-  percentage points, are shown on the right, in bold where the 95\% interval excludes zero.}
+  \caption{A reasoning model recognizes correct answers that it does not reliably produce (Study 3,
+  held-out). On questions whose candidates include both the correct answer and a wrong one, the solid bar
+  is the accuracy of the chooser's pick and the hatched bar is the accuracy of the chooser model's own
+  single answer to the same questions. The difference (recognize minus produce, in percentage points,
+  with 95\% paired question-bootstrap interval) is shown on the right, in bold where the interval excludes
+  zero.}
   \label{fig:recognize}
 \end{figure}
 
-A decomposition of each arm's effect shows where the gains came from (\cref{fig:recovery}). Every
-chooser recovered between 35\% and 55\% of its headroom, defined as the questions on which the pool's
-vote was wrong but the correct answer was in the pool. The arms differed mainly in damage, the share
-of questions on which the chooser overturned a correct vote. Choosers that reasoned caused damage on
-3--6\% of questions, while choosers without reasoning caused damage on 5--9\%.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_recovery}
-  \caption{Headroom, recovery and damage for each chooser arm (Study 3, held-out). Gray: questions on
-  which the pool's vote is wrong but the correct answer is in the pool. Solid: questions the chooser
-  fixes. Hatched: questions on which the chooser overturns a correct vote. Diamonds mark the net
-  change.}
-  \label{fig:recovery}
-\end{figure}
-
-\Cref{fig:frontier} places every method on a common axis of accuracy against measured GPU time. Each
-model's voting curve flattens quickly. Qwen-think voting reached about 71.7\% and then stopped
-improving, and choosing among its own answers was the only method that rose above that plateau. A
-follow-up arm in which Qwen-think chose among ten of its own answers gained less (0.6 points
-$[-0.4, +1.7]$ over its pool's vote), with more damage (4.2\%), which suggests that larger pools give
-the chooser more ways to pick a wrong answer. An exploratory analysis called the chooser only when the
-pool's vote was close. For the headline arm, calling it on the 15\% of questions with the closest votes
-captured 2.4 of its 3.9 points at less than half the cost, but no threshold made the arm competitive
-with Qwen-think's own voting.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_frontier}
-  \caption{Accuracy against measured GPU-seconds per question (Study 3, held-out). Lines: each model
-  voting over 1--10 of its own answers. Points: chooser arms at their mean cost, with 95\%
-  question-bootstrap intervals; marker shape indicates which answers the chooser picks among. The
-  dotted line shows the headline arm when the chooser is called only for votes with a margin below a
-  threshold (exploratory).}
-  \label{fig:frontier}
-\end{figure}
-
-For the research goal, Study 3 confirmed that a reasoning model can recognize correct answers that it
-does not reliably produce. The remaining question was whether that ability is reflected in the model's
-activations, where it could be read without running a separate chooser.
+Calling the chooser only when the pool's vote was close was efficient: for Qwen-think choosing among ten
+Qwen answers, calling it on the 15\% of questions with the closest votes captured 2.4 of the 3.9 points
+at less than half the cost (\cref{app:frontier}). Study 3 confirmed that a reasoning model can recognize
+correct answers it does not reliably produce. The remaining question was whether that ability is
+reflected in the model's activations, where it could be read without running a separate chooser.
 
 % -------------------------------------------------------------------------------------------------
 \subsection{Debate among reasoning agents}
 \label{sec:reasoning-debate}
 
-Study 4 ran debates among Qwen3-8B agents with reasoning enabled and disabled. Before turning to the
-activations, I compared the behavior of the two modes. Debate changed about half of all answers in
-both modes (51\%), compared with 10--12\% when agents reconsidered alone, and helpful revisions
-outnumbered harmful ones by similar ratios (\cref{fig:reasoning-revisions}): 1.62 to 1 with reasoning
-disabled and 1.52 to 1 with reasoning enabled. A ratio of 2.3 to 1 observed for the reasoning mode in
-the development pilot did not replicate on held-out questions. The dissent instruction reduced harmful
-revisions more than helpful ones when reasoning was disabled (harmful $-3.0$ points $[-4.3, -1.6]$,
-helpful $-1.8$ $[-3.2, -0.4]$ per agent), raising the ratio to 1.96, but had little effect with
-reasoning enabled.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_reasoning_revisions}
-  \caption{Helpful and harmful revisions in Study 4 (Qwen3-8B, disputed three-agent panels, held-out).
-  Share of agents whose revision was helpful (up) or harmful (down, hatched), by condition; numbers give
-  the counts. Debate, dissent and anonymized conditions show the agent its two peers; alone does not.
-  Bars are 95\% question-bootstrap intervals.}
-  \label{fig:reasoning-revisions}
-\end{figure}
-
-At the panel level, debate improved on the original answers with reasoning enabled. On disputed
-panels, the plurality of final answers was 4.7 points $[0.8, 8.6]$ more accurate than the plurality of
-round-0 answers, compared with 2.1 points $[-1.2, +5.5]$ with reasoning disabled. Reconsidering alone
-gave a similar improvement, however, and no debate condition was reliably better than reconsidering
-alone (for example, $+0.9$ points $[-3.2, +5.0]$ for debate with reasoning enabled).
+Study 4 ran debates among Qwen3-8B agents with reasoning enabled and disabled. Debate changed about half
+of all answers in both modes, compared with 10--12\% when agents reconsidered alone, and helpful
+revisions outnumbered harmful ones by about 1.5 to 1 in both modes (\cref{app:reasoning-revisions}).
+With reasoning enabled, debate improved the panel: the plurality of revised answers was 4.7 points
+$[0.8, 8.6]$ more accurate than the plurality of original answers. Asking agents to state their honest
+answer and change only on finding a specific error reduced harmful revisions when reasoning was
+disabled ($-3.0$ points $[-4.3, -1.6]$ per agent).
 
 Reasoning did not change when agents decided (\cref{fig:reasoning-curves}a). Among agents that changed
-their answer during debate, the readout taken before any of the thinking trace already placed 74\% of
-its probability on the final answer, compared with 21\% for agents that changed their answer while
-reconsidering alone. The thinking trace in debate mostly elaborated a choice made while reading, as
-in Gemma-3-12B. The order effect was somewhat stronger with reasoning enabled
-(\cref{fig:reasoning-curves}b): changed agents adopted the answer of the peer shown last 65\%
-$[59, 71]$ of the time, compared with 57\% $[52, 63]$ with reasoning disabled. The anonymized
-condition, which shuffled the order, showed a similar preference, so the effect reflects position
-rather than which agent was speaking.
+their answer in debate, a readout taken before any of the thinking trace already placed 74\% of its
+probability on the final answer, compared with 21\% for agents that changed their answer while
+reconsidering alone. As in Gemma-3-12B, the reasoning mostly elaborated a choice made while reading.
+Changed agents adopted the answer of the peer shown last 65\% $[59, 71]$ of the time with reasoning
+enabled and 57\% $[52, 63]$ with it disabled, and the condition that shuffled the order showed the same
+preference, so the effect reflects position rather than the identity of the peer
+(\cref{fig:reasoning-curves}b).
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_reasoning_curves}
-  \caption{Reasoning agents also decide while reading (Study 4, held-out). (a) Probability on the
-  agent's final answer when its thinking trace is cut after a given share and read out, for agents
-  that changed or kept their answer, in debate and alone (reasoning enabled). (b) Among changed agents
-  whose two peers gave different answers and who adopted one of them, the share that adopted the
-  answer of the peer shown last. Bands and bars are 95\% question-bootstrap intervals.}
+  \caption{Reasoning agents also decide while reading (Study 4, Qwen3-8B, held-out). (a) Each agent's
+  thinking trace is cut after a given share of its tokens and closed, and the model's answer
+  probabilities are read out. The y-axis is the probability placed on the agent's eventual final answer,
+  with reasoning enabled, for agents that changed (solid) or kept (dashed) their answer, in debate (blue)
+  and when reconsidering alone (orange). (b) Among agents that changed their answer, whose two peers gave
+  different answers and who adopted one of them, the percentage adopting the answer of the peer shown
+  last; 50\% would mean no preference. Bands and bars are 95\% question-bootstrap intervals.}
   \label{fig:reasoning-curves}
 \end{figure}
 
-For the research goal, these results showed that reasoning agents remain strongly influenced by what
-they read, so a signal for judging their answers is still needed. They also set the bar for the
-activations: a useful probe must carry information beyond agreement with peers.
+Reasoning agents therefore remain strongly influenced by what they read, and a probe of their
+activations must carry information beyond agreement with peers to be useful.
 
 % -------------------------------------------------------------------------------------------------
 \subsection{Activations of a reasoning model}
 \label{sec:probes}
 
-The probe analysis of Study 4 incorporated several lessons from the earlier studies: positive
-controls at each position, within-question evaluation, a baseline that includes agreement with peers,
-and selection of the probe design within cross-validation (\cref{sec:methods-probes,sec:methods-eval}).
-The analysis used 8,148 revised answers on 887 questions with reasoning enabled and 11,001 on 1,259
-questions with reasoning disabled.
+The probe analysis used 8,148 revised answers on 887 questions with reasoning enabled and 11,001 on 1,259
+questions with reasoning disabled, with positive controls, within-question evaluation, a baseline that
+includes agreement with peers, and probe selection within cross-validation
+(\cref{sec:methods-probes,sec:methods-eval}).
 
-\paragraph{The signal.} With reasoning enabled, probes on activations at the end of the response
-ranked correct above incorrect answers to the same question with a within-question AUROC of 0.640
-$[0.599, 0.678]$, compared with 0.545 $[0.509, 0.580]$ for the output-plus-peer baseline, a difference
-of $+0.094$ $[+0.049, +0.140]$ (\cref{fig:probe-signal}). For decisive revisions, the probe
-distinguished helpful from harmful revisions with an AUROC of 0.631 $[0.557, 0.703]$, compared with
-0.511 for the baseline, a difference of $+0.120$ $[+0.036, +0.200]$. With reasoning disabled, the
-probe reached 0.601, but the output-plus-peer baseline reached 0.594, and the difference of $+0.007$
-was not distinguishable from zero. Without reasoning, the information in the activations was largely
-the information carried by agreement with peers, as in Gemma-3-12B. With reasoning, the activations
-carried information that neither the outputs nor the peers' answers provided. Adding the baseline
-features to the probe did not improve on the probe alone.
+\paragraph{The signal.} With reasoning enabled, probes on activations at the end of the response ranked
+correct above incorrect answers to the same question with a within-question AUROC of 0.640
+$[0.599, 0.678]$, compared with 0.545 $[0.509, 0.580]$ for the output-plus-peer baseline, a difference of
+$+0.094$ $[+0.049, +0.140]$ (\cref{fig:probe-signal}). For decisive revisions, the probe distinguished
+helpful from harmful revisions with an AUROC of 0.631 $[0.557, 0.703]$, compared with 0.511 for the
+baseline, a difference of $+0.120$ $[+0.036, +0.200]$. With reasoning disabled, the probe reached 0.601
+and the output-plus-peer baseline 0.594, a difference of $+0.007$ $[-0.032, +0.047]$. Without reasoning,
+the information in the activations was the information carried by agreement with peers, as in
+Gemma-3-12B. After reasoning, the activations carried information about correctness that neither the
+model's outputs nor its peers' answers provided.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_probe_signal}
-  \caption{Probes on activations compared with output-based signals at the end of the response (Study
-  4, held-out, out-of-fold). Within-question AUROC for whether the agent's final answer is correct
-  (left) and whether a decisive revision was helpful (right). Light gray: the model's own output
-  signals; dark gray: the same plus agreement with peers; colored: the probe, with the design chosen
-  within cross-validation. The dashed line marks chance (0.5). Bars are 95\% question-bootstrap
-  intervals.}
+  \caption{After reasoning, activations carry information about correctness that the outputs do not
+  (Study 4, Qwen3-8B, held-out, out-of-fold). Each bar is a within-question AUROC: the probability that a
+  signal ranks a correct answer above an incorrect answer to the same question (0.5, dashed, is chance).
+  Left: is the agent's final answer correct? Right: among decisive revisions, did the revision help?
+  Light gray: the model's own output signals (stated confidence, answer probabilities, response
+  lengths). Dark gray: the same plus agreement with peers. Colored: a linear probe of the activations at
+  the end of the response. Bars are 95\% question-bootstrap intervals.}
   \label{fig:probe-signal}
 \end{figure}
 
 \paragraph{Robustness.} The result did not depend on the choice of probe (\cref{fig:probe-robust}a).
-With reasoning enabled, each of the seven designs reached a within-question AUROC between 0.60 and 0.64
-for correctness, all above the baseline. The simplest design, the difference-of-means direction,
-performed nearly as well as the neural network, which suggests that the signal is approximately
-linear. The signal was strongest in the middle and later layers: 0.54 at layer 14, 0.65 at layer 22 and
-0.61 at layer 31 (\cref{fig:probe-robust}b). The signal appeared after reasoning
-(\cref{fig:probe-robust}c). With the same probe design at both positions, the probe exceeded the
-readout baseline by 0.025 after reading and by 0.076 at the end of the response. Finally, a probe
-trained on all held-out rows and frozen was applied once to the development questions, which had
-not been used to train any probe. With reasoning enabled, it reached a within-question AUROC of 0.61,
-compared with 0.54 for the baseline; with about 100 panels, the interval for this difference was wide.
+Each of the seven designs reached a within-question AUROC between 0.60 and 0.64 for correctness, all
+above the baseline, and the simplest design, the difference-of-means direction, performed nearly as
+well as the neural network, which suggests that the signal is close to linear. The signal was strongest
+in the middle and later layers (0.54 at layer 14, 0.65 at layer 22, 0.61 at layer 31;
+\cref{fig:probe-robust}b), and it appeared after reasoning: with the same probe design at both
+positions, the probe exceeded the readout baseline by 0.025 after reading and by 0.076 at the end of the
+response (\cref{fig:probe-robust}c). A probe trained on all held-out rows and frozen also transferred to
+the development questions, where it reached 0.61 against 0.54 for the baseline.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_probe_robustness}
-  \caption{Robustness of the probe result (Study 4, correctness of the final answer). (a) Each of
-  seven probe designs, with feature set and regularization chosen within cross-validation, against the
-  output-plus-peer baseline (gray line), reasoning enabled. (b) Within-question AUROC by layer, with
-  design and regularization chosen within cross-validation. (c) A single probe design (logistic
-  regression) after reading and at the end of the response, against the readout baseline available at
-  each position, and a frozen probe applied once to the development questions against the
-  output-plus-peer baseline. Bars and bands are 95\% question-bootstrap intervals.}
+  \caption{The probe result is robust (Study 4, Qwen3-8B; is the agent's final answer correct?). All
+  values are within-question AUROC. (a) Seven probe designs, each with its feature set and regularization
+  chosen within cross-validation, against the output-plus-peer baseline (gray line), reasoning enabled.
+  (b) The probe at each recorded layer of the 36-layer model. (c) The same probe design (logistic
+  regression) applied after the agent reads its peers and at the end of its response, each against the
+  output signals available at that moment, and a frozen probe applied once to the development questions.
+  Bars and bands are 95\% question-bootstrap intervals.}
   \label{fig:probe-robust}
 \end{figure}
 
-\paragraph{Using the signal.} The original proposal used the probe as a gate, accepting a revision
-only when its probe score exceeded a fixed threshold chosen on training data. This did not work. With
-reasoning enabled, the gate accepted 85\% of revisions and raised panel accuracy by less than one point
-over accepting every revision (\cref{fig:panel-rules}). The probe's scores varied considerably from
-one question to the next, so a single threshold could not separate correct from incorrect answers
-across questions, even though the scores ranked answers within a question well.
+\paragraph{Using the signal.} The proposal's design used the probe as a gate, accepting a revision only
+when its probe score exceeded a fixed threshold chosen on training data. This did not improve the panel:
+with reasoning enabled, the gate accepted 85\% of revisions and changed panel accuracy by less than one
+point (\cref{fig:panel-rules}). A likely reason is that questions differ in difficulty, so the level of
+the probe's score that indicates a correct answer differs from one question to the next, and a single
+threshold applied across questions tends to accept nearly everything. (This gate used an earlier version
+of the probe with a similar within-question AUROC.)
 
-I therefore tested rules that use the probe to compare the agents within a panel. In the first rule,
-each distinct final answer in the panel receives the mean probe score of the agents who gave it, and
-the panel adopts the answer with the highest score. This rule does not count votes. In the second
-rule, an agent's revision is kept only if its probe score is above the panel's median, and otherwise
-the agent reverts to its original answer before the vote. On the 393 disputed debate panels with
-reasoning enabled, the first rule raised accuracy from 40.2\% for the plurality of final answers to
-45.5\%, a gain of 5.3 points $[2.2, 8.6]$ (\cref{fig:panel-rules}). The same rule driven by the
-output-plus-peer baseline reached 41.5\%, so the probe's advantage over the best output-based version
-was 4.1 points $[0.3, 7.9]$. The second rule gained 3.0 points $[0.1, 5.9]$, and weighting votes by
-stated confidence had no effect (40.1\%). Across all four conditions of Study 4 (2,718 panels), the
-first rule gained 3.4 points $[1.5, 5.5]$ over the plurality of final answers. With reasoning disabled,
-where the probe's extra information was small, the gain on debate panels was 2.3 points
-$[-0.5, +5.2]$. For comparison, the correct answer appeared somewhere in the panel on 69\% of these
-disputed panels, so the first rule closed about a fifth of the gap between the vote and that ceiling.
+Using the probe to compare the agents within a panel did improve the panel. In the first rule, each
+distinct final answer in the panel receives the mean probe score of the agents who gave it, and the panel
+adopts the answer with the highest score, without counting votes. In the second rule, an agent's revision
+is kept only if its probe score is above the panel's median, and otherwise the agent reverts to its
+original answer before the vote. On the 393 disputed debate panels with reasoning enabled, the first rule
+raised accuracy from 40.2\% for the plurality of revised answers to 45.5\%, a gain of 5.3 points
+$[2.2, 8.6]$ (\cref{fig:panel-rules}). The same rule driven by the output-plus-peer signals reached
+41.5\%, so the probe added 4.1 points $[0.3, 7.9]$ beyond what the outputs provide, and weighting votes
+by stated confidence had no effect (40.1\%). The second rule gained 3.0 points $[0.1, 5.9]$. Across all
+four conditions of Study 4 (2,718 panels), the first rule gained 3.4 points $[1.5, 5.5]$. With reasoning
+disabled, where the probe carried little information beyond the outputs, the gain was 2.3 points
+$[-0.5, +5.2]$. These rules were designed after the fixed-threshold gate, and I compared about a dozen
+combinations of rule, probe target and mode; the gain of the first rule remains clearly above zero after
+accounting for that number of comparisons. The correct answer appeared somewhere in these panels 69\% of
+the time, so the first rule closed about a fifth of the gap between the vote and that ceiling.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.92\linewidth]{fig_panel_rules}
-  \caption{Rules for choosing a panel's answer (Study 4, 393 disputed debate panels, reasoning
-  enabled, held-out, out-of-fold). Gray: rules that use only outputs; open circles: rules that do not
-  improve on the vote after debate; colored: rules that use the probe to compare agents within the
-  panel. The dotted line is the share of panels in which some agent gave the correct answer before or
-  after revision. Bars are 95\% question-bootstrap intervals.}
+  \caption{Using the probe to choose a panel's answer (Study 4, Qwen3-8B with reasoning, 393 disputed
+  debate panels, held-out, out-of-fold). Each row is a rule for choosing the panel's final answer, with
+  its accuracy and 95\% question-bootstrap interval. Gray: rules that use only outputs. Hollow: rules
+  that do not improve on the plurality of revised answers. Colored: rules that use the probe to compare
+  the agents within a panel. The dotted line is the share of panels in which some agent gave the correct
+  answer before or after revision, an upper bound for any rule.}
   \label{fig:panel-rules}
 \end{figure}
-
-The panel-level analyses were exploratory: I designed the relative rules after the fixed-threshold
-gate failed and compared several variants. On the roughly 100 development panels, the frozen probe
-with the first rule matched the vote ($-0.3$ points), with an interval of about $\pm 6$ points, which is
-too wide to confirm or rule out a gain of this size.

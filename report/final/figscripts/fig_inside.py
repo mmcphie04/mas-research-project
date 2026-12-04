@@ -92,6 +92,7 @@ def probe_robustness():
     ax.axhline(0.5, ls="--", lw=0.8, color=C["ink2"])
     ax.set_xticks(range(len(pts)), [p[0] for p in pts], fontsize=7)
     ax.set_ylim(0.4, 0.8); ax.set_title("(c) Timing and new questions", loc="left"); ygrid(ax)
+    ax.set_ylabel("Within-question AUROC")
     ax.legend([Patch(color=C["neutral"]), Patch(color=C["qwen_t"])], ["outside signals", "probe"],
               loc="upper left", fontsize=6.8, ncol=2, columnspacing=0.8, handlelength=1.2)
     fig.tight_layout(w_pad=1.2)
@@ -104,13 +105,13 @@ def dev_numbers(D):
     return r["probe"]["within_question_auroc"], r["output+peer baseline"]["within_question_auroc"]
 
 
-RULES = [("a_round0", "Vote over first answers", C["light"]),
-         ("b_finals", "Vote over final answers (debate)", C["neutral"]),
-         ("f_conf_vote", "Vote weighted by stated confidence", C["neutral"]),
-         ("c_answer_level:baseline_correctness", "Pick answer by outside signals", C["neutral"]),
-         ("gate_fixed", "Probe, fixed accept/reject threshold", C["light"]),
-         ("e_gate:probe_correctness", "Probe, keep revisions ranked above panel median", C["qwen_t"]),
-         ("c_answer_level:probe_correctness", "Probe picks the panel's answer", C["qwen_t"])]
+RULES = [("a_round0", "Plurality of original answers", C["light"]),
+         ("b_finals", "Plurality of revised answers (debate)", C["neutral"]),
+         ("f_conf_vote", "Plurality weighted by stated confidence", C["neutral"]),
+         ("c_answer_level:baseline_correctness", "Output signals pick the answer", C["neutral"]),
+         ("gate_fixed", "Probe gate: fixed threshold", C["light"]),
+         ("e_gate:probe_correctness", "Probe gate: above the panel median", C["qwen_t"]),
+         ("c_answer_level:probe_correctness", "Probe picks the answer", C["qwen_t"])]
 
 
 def panel_rows(mode="qwen_t"):

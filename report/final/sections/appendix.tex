@@ -128,6 +128,156 @@ Qwen-think picks among 5 Gemma + 5 Qwen & Qwen-think & 5 Gemma, 5 Qwen & Reasons
 \end{tabularx}
 \end{table}
 
+\section{Additional results}
+\label{app:results}
+
+This appendix collects results that support the main text but are not needed to follow its argument.
+
+\subsection{Ordinary and within-question AUROC}
+\label{app:within}
+
+\Cref{fig:within} illustrates, with synthetic data, why the main text evaluates signals within a
+question. A signal that tracks question difficulty separates correct from incorrect answers when pooled
+over questions but does not help choose among the answers to any one question. \Cref{fig:confidence}
+shows the same pattern in real output signals.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_within_question}
+  \caption{Illustration of the difficulty confound, with synthetic data. Each column is a question and
+  each mark is an answer, placed at the value of a confidence signal. Because easier questions produce
+  both more confident and more often correct answers, the signal separates correct from incorrect answers
+  when pooled over all questions (high ordinary AUROC), but within any single column the correct and
+  incorrect answers are intermixed (within-question AUROC near 0.5).}
+  \label{fig:within}
+\end{figure}
+
+\subsection{Debate compared with voting at equal compute}
+\label{app:compute}
+
+\Cref{fig:compute} places the four debate conditions of Study 1 against independent voting by measured
+GPU time. The preregistered paired differences were $+1.3$ points $[-2.5, +5.0]$ (three-agent debate vs.\
+six independent answers), $+1.5$ $[-2.8, +5.8]$ (three-agent structured debate), $-1.8$ $[-6.6, +2.8]$
+(five-agent debate vs.\ ten answers) and $-1.1$ $[-5.2, +2.9]$ (five-agent structured debate). Standard
+debate cost about the same as the independent answers it was matched against; structured debate cost
+about 25--35\% more.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_compute}
+  \caption{Debate and independent voting at measured compute (Study 1, Gemma-3-12B, 200 preregistered
+  questions). The green line is plurality-vote accuracy over $k = 3, \dots, 10$ independent answers,
+  placed at the measured cost of generating them. Points are debate conditions at their measured cost.
+  Bands and bars are 95\% question-bootstrap intervals.}
+  \label{fig:compute}
+\end{figure}
+
+\subsection{What debate changes in Gemma-3-12B}
+\label{app:revisions}
+
+\Cref{fig:revisions} gives the counts of helpful and harmful revisions in each condition of Study 1 and
+the change in unanimous wrong answers. Among initially correct agents in three-agent debate, 10.8\%
+became wrong; among initially wrong agents, 24.3\% became right. Debate rarely produced a correct answer
+that no agent had given initially: this happened on between one and four of the 45--50 questions on
+which every agent started out wrong.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_revisions}
+  \caption{What debate changes (Study 1, Gemma-3-12B, 200 preregistered questions). (a) Number of
+  revisions that turned a wrong answer right (helpful, up) or a right answer wrong (harmful, down and
+  hatched). (b) Percentage of questions on which every agent gave the same wrong answer, before and after
+  revision; labels give paired changes whose 95\% interval excludes zero.}
+  \label{fig:revisions}
+\end{figure}
+
+\subsection{Revision gates on output features}
+\label{app:gate}
+
+\Cref{fig:gemma-gate} compares revision gates trained on Gemma-3-12B's output features with simple rules,
+pooled over 1,016 panels on 422 questions from the Gemma studies. The logistic gate separated helpful from
+harmful revisions with an AUROC of 0.71 $[0.62, 0.79]$ and gained 1.8 points $[0.0, 3.6]$; a perfect gate
+would have gained 7.8 points $[5.9, 9.7]$.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_gemma_gate}
+  \caption{Revision gates for Gemma-3-12B debates (1,016 panels, 422 questions). Each row is a rule that
+  decides which revisions to accept (rejected revisions revert to the agent's original answer). The
+  x-axis is the resulting change in panel accuracy relative to accepting every revision (61.6\%). Gates
+  were trained on output features and evaluated out-of-fold. Bars are 95\% question-bootstrap intervals.}
+  \label{fig:gemma-gate}
+\end{figure}
+
+\subsection{Choosing: compute frontier and decomposition}
+\label{app:frontier}
+
+\Cref{fig:frontier} places every Study 3 method on a common axis of accuracy against measured GPU time,
+including a follow-up arm in which Qwen-think chose among ten of its own answers (0.6 points
+$[-0.4, +1.7]$ over its pool's vote) and the adaptive policy that calls the chooser only for close votes.
+\Cref{fig:recovery} decomposes each arm's effect: every chooser recovered 35--55\% of its headroom, and the
+arms differed mainly in how often they overturned a correct vote (3--6\% of questions for choosers that
+reasoned, 5--9\% for the others).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_frontier}
+  \caption{Accuracy against measured GPU-seconds per question (Study 3, 2,900 held-out questions). Lines:
+  each model voting over 1--10 of its own answers. Points: chooser arms at their mean cost, with 95\%
+  question-bootstrap intervals; marker shape indicates which answers the chooser picks among. The dotted
+  line traces Qwen-think choosing among ten Qwen answers when the chooser is called only for votes whose
+  margin is below a threshold.}
+  \label{fig:frontier}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_recovery}
+  \caption{Where choosing gains and loses (Study 3, held-out). For each arm, the gray bar is the
+  percentage of questions on which the pool's vote was wrong but the correct answer was in the pool
+  (headroom); the solid bar is the percentage the chooser fixed (recovery); the hatched bar is the
+  percentage on which the chooser overturned a correct vote (damage). Diamonds mark the net change.}
+  \label{fig:recovery}
+\end{figure}
+
+\subsection{Revisions among reasoning agents}
+\label{app:reasoning-revisions}
+
+\Cref{fig:reasoning-revisions} gives the share of helpful and harmful revisions in each condition of
+Study 4, and \cref{tab:study4} gives the counts. The ratio of helpful to harmful revisions was 1.62 with
+reasoning disabled and 1.52 with it enabled; the dissent instruction raised it to 1.96 with reasoning
+disabled. At the panel level, reconsidering alone improved on the original answers about as much as
+debate did (debate minus alone: $+0.9$ points $[-3.2, +5.0]$ with reasoning enabled).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_reasoning_revisions}
+  \caption{Helpful and harmful revisions among Qwen3-8B agents (Study 4, disputed three-agent panels,
+  held-out). Bars give the percentage of agents whose revision turned a wrong answer right (up) or a right
+  answer wrong (down, hatched); numbers are counts. Debate, dissent and anonymized conditions show the
+  agent its two peers; alone does not. Bars are 95\% question-bootstrap intervals.}
+  \label{fig:reasoning-revisions}
+\end{figure}
+
+\subsection{Small samples and larger follow-ups}
+\label{app:shrinkage}
+
+Early estimates from small samples were consistently larger than the estimates from larger follow-ups
+(\cref{fig:shrinkage}). This experience motivated fixing the main analyses in advance and evaluating them
+on held-out questions.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_shrinkage}
+  \caption{Early estimates and larger follow-ups. Each row is one quantity: the accuracy of the
+  Qwen3-8B thinking judge (Study 2), and the share of decisive revisions that were helpful in Study 4
+  with reasoning enabled and disabled. Hollow points are the first estimate (development set or pilot);
+  filled points are the estimate on new data. Bars are 95\% intervals (question bootstrap for the judge,
+  Wilson intervals for the shares).}
+  \label{fig:shrinkage}
+\end{figure}
+
+\clearpage
 \section{Full results tables}
 \label{app:tables}
 

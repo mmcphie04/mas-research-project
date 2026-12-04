@@ -37,7 +37,7 @@ def choosing():
                         ms=5.5, elinewidth=1.0, capsize=0, ls="none")
         ax.axvline(0, color=C["ink"], lw=0.8)
         ax.set_title(title, loc="left")
-        ax.set_xlabel("Gain (points)")
+        ax.set_xlabel("Accuracy gain (points)")
         ax.set_xlim(-6.5, 6.5)
         ax.set_xticks([-5, 0, 5])
         xgrid(ax)

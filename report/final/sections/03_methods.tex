@@ -102,7 +102,8 @@ positions.
 \paragraph{Within-question AUROC.} The area under the ROC curve (AUROC) is the probability that a
 randomly chosen positive example receives a higher score than a randomly chosen negative example.
 Pooled over questions, this measure rewards any signal that tracks question difficulty, because easy
-questions produce both confident answers and correct answers (\cref{fig:within}). Choosing among the
+questions produce both confident answers and correct answers (see \cref{app:within} for an
+illustration). Choosing among the
 answers to a given question requires a signal that separates correct from incorrect answers to the
 \emph{same} question. I therefore report the within-question AUROC,
 \begin{equation}
@@ -112,15 +113,7 @@ answers to a given question requires a signal that separates correct from incorr
 where $P$ is the set of pairs $(i, j)$ of answers to the same question such that answer $i$ is
 correct and answer $j$ is not, and $s$ is the signal. A value of 0.5 is chance.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_within_question}
-  \caption{Illustration of the difficulty confound, with synthetic data. A confidence signal that
-  tracks question difficulty separates correct from incorrect answers when pooled over questions
-  (high ordinary AUROC) but does not separate them within any single question (within-question AUROC
-  near 0.5). Only the latter is useful for choosing among the answers to a given question.}
-  \label{fig:within}
-\end{figure}
+
 
 \paragraph{Baselines.} A probe is useful only if it adds information to what is available without
 access to the model's internals. For the Qwen3-8B probes, the \emph{output baseline} combines every
@@ -139,7 +132,8 @@ a logistic regression on out-of-fold probe scores and the baseline features.
 \paragraph{Statistics and preregistration.} Intervals are 95\% bootstrap intervals that resample
 questions (10,000 resamples), and differences are paired by question. For the main analyses of
 Studies 1 and 3, I fixed the analysis before the data were collected and kept development questions
-separate from held-out questions. Analyses that were not fixed in advance are labeled exploratory.
+separate from held-out questions. The probe analyses of Study 4 were specified before they were run
+but were not preregistered with the study.
 Compute is measured in GPU-seconds on an NVIDIA A100, from the recorded wall-clock time of each
 generation and readout call.
 
@@ -190,5 +184,4 @@ measured GPU time. The arms differ in which model chooses and which answers it c
 
 In Study 4, panels were formed from the first three bank answers of each mode, and only
 \emph{disputed} panels, in which all three answers were parsed and not all equal, were debated. The
-pilot on development questions set the number of panels for the held-out run. The probe analyses of
-Study 4 were exploratory.
+pilot on development questions set the number of panels for the held-out run.

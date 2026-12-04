@@ -45,27 +45,27 @@ The main findings are as follows.
 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Debate among copies of one model behaves much like voting, because their errors are
-  correlated.} For Gemma-3-12B, debate and independent sampling at matched cost were within about two
-  percentage points of each other. Plurality-vote accuracy rose only from 66.7\% with three answers to
-  67.8\% with ten, while the share of questions with at least one correct answer reached 81.5\%. Ten
-  samples carried about as much independent evidence as 1.4 independent votes, and different model
+  correlated.} For Gemma-3-12B, debate and independent sampling with the same number of responses were
+  within two percentage points of each other. Plurality-vote accuracy rose only from 66.7\% with three
+  answers to 67.8\% with ten, while the share of questions with at least one correct answer reached
+  81.5\%. Ten samples carried as much independent evidence as 1.4 independent votes, and different model
   families shared errors about half as often as samples from the same model.
   \item \textbf{Debating agents largely decide while reading.} Among agents that changed their answer,
   the new answer could be read from the model before it wrote any of its revision in 77\% of cases,
-  compared with 15\% when the agent reconsidered alone. The same pattern held for Qwen3-8B's thinking
-  traces, and the order in which peers were presented affected which answer was adopted.
+  compared with 15\% when the agent reconsidered alone. The same held for Qwen3-8B's thinking traces, and
+  the order in which peers were presented affected which answer was adopted.
   \item \textbf{A reasoning model is a better verifier than generator.} Choosing among candidate
-  answers, Qwen3-8B with reasoning enabled selected the correct answer 10.4 percentage points more
-  often than it answered correctly on its own, and choosers that reasoned exceeded the plurality vote
-  of the same candidates by three to four points.
-  \item \textbf{After reasoning, activations carry information that outputs do not.} In Qwen3-8B with
-  reasoning enabled, linear probes on activations at the end of an agent's response ranked correct
-  above incorrect answers to the same question with an AUROC of 0.64, compared with 0.55 for all
-  output-based signals combined, including agreement with peers. The advantage held across seven
-  probe designs, appeared only after reasoning, and disappeared with reasoning disabled once peer
-  agreement was taken into account. A fixed accept-or-reject threshold on the probe did not improve
-  the panel, but using the probe to compare answers within a panel raised accuracy on disputed
-  questions from 40.2\% to 45.5\%.
+  answers, Qwen3-8B with reasoning enabled selected the correct answer 10.4 percentage points more often
+  than it answered correctly on its own, and choosers that reasoned exceeded the plurality vote of the
+  same candidates by three to four points.
+  \item \textbf{After reasoning, activations carry information that outputs do not, and it improves the
+  panel's answer.} In Qwen3-8B with reasoning enabled, linear probes on activations at the end of an
+  agent's response ranked correct above incorrect answers to the same question with an AUROC of 0.64,
+  compared with 0.55 for all output-based signals combined, including agreement with peers. The advantage
+  held across seven probe designs and appeared only after reasoning; with reasoning disabled, the
+  activations added nothing beyond agreement with peers. A fixed accept-or-reject threshold on the probe,
+  as in the original proposal, did not improve the panel, but using the probe to compare the agents in a
+  panel raised accuracy on disputed questions from 40.2\% to 45.5\%.
 \end{enumerate}
 
 Several papers on closely related questions appeared while this project was under way. I discuss
