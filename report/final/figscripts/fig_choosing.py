@@ -27,7 +27,7 @@ ORDER = ["A2_10", "A2_5", "A3", "A1_qt5", "A1_qnt5", "A1_qnt10", "A1_g5", "A1_g1
 
 def choosing():
     h = load("expa_results.json")["heldout"]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDE, 3.4), sharey=True, gridspec_kw={"wspace": 0.1})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDE, 2.9), sharey=True, gridspec_kw={"wspace": 0.1})
     for ax, key, title in ((a1, "P1_minus_pool_plurality", "(a) vs. the pool's vote"),
                            (a2, "P2_minus_sc_matched_seconds", "(b) vs. self-voting, equal GPU time")):
         for y, arm in enumerate(ORDER):
@@ -57,7 +57,7 @@ def recognize():
     q10 = load("expa_followup_qt10.json")["heldout"]["P3_gap"]
     rows = [(ARMS[a][2], h[a]["P3_gap"], ARMS[a][0]) for a in ["A1_qt5"]] + [(QT10, q10, "qwen_t")] + \
            [(ARMS[a][2], h[a]["P3_gap"], ARMS[a][0]) for a in ["A2_5", "A2_10", "A3", "A1_qnt5", "A1_qnt10", "A1_g5", "A1_g10"]]
-    fig, ax = plt.subplots(figsize=(WIDE, 3.9))
+    fig, ax = plt.subplots(figsize=(WIDE, 3.3))
     w = 0.36
     for i, (lab, p, mode) in enumerate(rows):
         col = C[mode]

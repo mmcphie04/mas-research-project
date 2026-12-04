@@ -166,8 +166,9 @@ about 25--35\% more.
   \centering
   \includegraphics[width=\linewidth]{fig_compute}
   \caption{Debate and independent voting at measured compute (Study 1, Gemma-3-12B, 200 preregistered
-  questions). The green line is plurality-vote accuracy over $k = 3, \dots, 10$ independent answers,
-  placed at the measured cost of generating them. Points are debate conditions at their measured cost.
+  questions). Independent voting is shown for $k = 3, \dots, 10$ answers, each placed at the measured
+  cost of generating them; debate conditions are placed at their own measured cost, which includes the
+  original answers and the revisions.
   Bands and bars are 95\% question-bootstrap intervals.}
   \label{fig:compute}
 \end{figure}
@@ -233,10 +234,9 @@ reasoned, 5--9\% for the others).
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig_recovery}
-  \caption{Where choosing gains and loses (Study 3, held-out). For each arm, the gray bar is the
-  percentage of questions on which the pool's vote was wrong but the correct answer was in the pool
-  (headroom); the solid bar is the percentage the chooser fixed (recovery); the hatched bar is the
-  percentage on which the chooser overturned a correct vote (damage). Diamonds mark the net change.}
+  \caption{Where choosing gains and loses (Study 3, held-out), relative to the plurality vote of each
+  arm's pool. Recovery and damage are percentages of all held-out questions; the text label gives
+  recovery as a share of headroom.}
   \label{fig:recovery}
 \end{figure}
 
@@ -271,9 +271,9 @@ on held-out questions.
   \includegraphics[width=\linewidth]{fig_shrinkage}
   \caption{Early estimates and larger follow-ups. Each row is one quantity: the accuracy of the
   Qwen3-8B thinking judge (Study 2), and the share of decisive revisions that were helpful in Study 4
-  with reasoning enabled and disabled. Hollow points are the first estimate (development set or pilot);
-  filled points are the estimate on new data. Bars are 95\% intervals (question bootstrap for the judge,
-  Wilson intervals for the shares).}
+  with reasoning enabled and disabled. The first estimate came from a development set or pilot; the
+  follow-up used new questions. Bars are 95\% intervals (question bootstrap for the judge, Wilson
+  intervals for the shares).}
   \label{fig:shrinkage}
 \end{figure}
 

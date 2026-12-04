@@ -58,7 +58,7 @@ def curves():
     a1.set_xticks([0, 25, 50, 75, 100])
     a1.set_xlabel("Share of the thinking trace written (%)")
     a1.set_ylabel("Readout probability on the\nagent's final answer (%)")
-    a1.set_title("(a) When is the answer decided?", loc="left", pad=34)
+    a1.set_title("(a) Timing of the decision", loc="left", pad=34)
     a1.set_ylim(0, 102)
     ygrid(a1)
     a1.legend(handles=[Line2D([], [], color=C["peer"], marker="o", ms=3.5, label="Debate, changed"),
@@ -80,7 +80,7 @@ def curves():
     a2.set_xlim(-0.5, 1.5)
     a2.set_ylim(40, 75)
     a2.set_ylabel("Changed agents taking the\nlast-shown peer's answer (%)")
-    a2.set_title("(b) Which peer's answer is adopted?", loc="left", pad=40)
+    a2.set_title("(b) Adopted answer by peer order", loc="left", pad=40)
     ygrid(a2)
     a2.legend(handles=[Line2D([], [], color=C["peer"], marker=mk, ls="none", ms=6, label=lab) for _, mk, lab in arms],
               loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=1, handletextpad=0.3, fontsize=7.2)

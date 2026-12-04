@@ -25,7 +25,7 @@ def voting_curve():
     icc = ex["3_correlated_errors"]["icc_correctness"]
     neff = ex["3_correlated_errors"]["n_eff"]["10"]
     ks = list(range(3, 11))
-    fig, ax = plt.subplots(figsize=(4.2, 3.0))
+    fig, ax = plt.subplots(figsize=(4.4, 2.7))
     spec = [("At least one of the k answers is correct", C["ink2"], "-", [cov[str(k)]["coverage"] for k in ks]),
             ("Plurality vote is correct, if errors were independent", C["independent"], (0, (4, 2)),
              [vc[str(k)]["predicted_independent"] for k in ks]),
@@ -174,7 +174,7 @@ def commitment_order():
     a1.set_ylim(0, 102)
     a1.set_xlabel("Share of the revision written (%)")
     a1.set_ylabel("Forced answer already equals\nthe final answer (%)")
-    a1.set_title("(a) When is the new answer decided?", loc="left", pad=34)
+    a1.set_title("(a) Timing of the decision to change", loc="left", pad=34)
     ygrid(a1)
     a1.legend(handles=[Line2D([], [], color=C["debate"], marker="o", ms=4, label="Debate, changed"),
                        Line2D([], [], color=C["debate"], ls=(0, (4, 2)), marker="o", mfc="white", ms=4, label="Debate, unchanged"),
@@ -195,7 +195,7 @@ def commitment_order():
     a2.tick_params(axis="x", length=0)
     a2.set_ylim(0, 105)
     a2.set_ylabel("Changed answers (count)")
-    a2.set_title("(b) Which peer's answer is adopted?", loc="left", pad=34)
+    a2.set_title("(b) Adopted answer by peer order", loc="left", pad=34)
     ygrid(a2)
     a2.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=C["debate"], label="adopted the answer of the peer shown last"),
                        plt.Rectangle((0, 0), 1, 1, fc=tint(C["debate"], 0.55), ec=C["debate"], hatch="////", lw=0,
@@ -204,9 +204,9 @@ def commitment_order():
     save(fig, "fig_commitment_order", WIDE)
 
 
-SIGNALS = [("ii_response_logprob_mean", "(a) Mean token\nlog-probability"),
+SIGNALS = [("ii_response_logprob_mean", "(a) Mean log-probability\nof the response's tokens"),
            ("iii_verbalized_confidence", "(b) Stated confidence\n(0–100)"),
-           ("iv_peer_exposure", "(c) Answer probability after\nreading peers")]
+           ("iv_peer_exposure", "(c) Readout probability of\nthe answer after reading peers")]
 SETS = [("pool first 10", "independent", "10 independent answers"), ("debate3 post-debate", "debate", "Debate, 3 agents"),
         ("structured3 post-debate", "structured", "Structured, 3 agents"), ("debate5 post-debate", "debate", "Debate, 5 agents"),
         ("structured5 post-debate", "structured", "Structured, 5 agents")]

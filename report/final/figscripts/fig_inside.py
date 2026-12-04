@@ -9,8 +9,8 @@ from matplotlib.patches import Patch
 from style import C, load, save, ygrid, xgrid, err, plt
 
 V = {m: load(f"expb_probe_v2_{m}.json") for m in ("qwen_nt", "qwen_t")}
-TGT = [("correctness", "Is this agent's final answer right?"),
-       ("helpful_harmful", "Did this agent's change of mind help?")]
+TGT = [("correctness", "Correctness of the final answer"),
+       ("helpful_harmful", "Helpful vs. harmful revision")]
 MODES = [("qwen_nt", "thinking off"), ("qwen_t", "thinking on")]
 
 
@@ -59,7 +59,7 @@ def probe_robustness():
     ax.axvline(0.5, ls="--", lw=0.8, color=C["ink2"])
     ax.set_yticks(range(len(meths)), [l for _, l in meths])
     ax.set_xlim(0.48, 0.72); ax.set_xlabel("Within-question AUROC")
-    ax.set_title("(a) Every probe type finds it", loc="left"); xgrid(ax)
+    ax.set_title("(a) Probe design", loc="left"); xgrid(ax)
     # (b) layer profile
     ax = axs[1]
     layers = [("L14@B", 14), ("L22@B", 22), ("L31@B", 31)]
@@ -72,7 +72,7 @@ def probe_robustness():
     ax.set_xticks([14, 22, 31], ["14", "22", "31"]); ax.set_xlim(11, 34)
     ax.set_xlabel("Layer (of 36)"); ax.set_ylabel("Within-question AUROC")
     ax.set_ylim(0.45, 0.72); ax.legend(loc="upper left", fontsize=6.8, handlelength=1.5)
-    ax.set_title("(b) Middle layers", loc="left"); ygrid(ax)
+    ax.set_title("(b) Layer", loc="left"); ygrid(ax)
     # (c) when: reading vs after reasoning, same probe method; plus new questions
     S = load("expb_probe_suite.json")["results"]
     D = load("expb_frozen_dev_check.json")
