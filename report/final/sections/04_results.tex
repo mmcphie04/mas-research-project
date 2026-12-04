@@ -63,8 +63,10 @@ The answer-prediction curves show when revised answers are decided (\cref{fig:co
 agent changed its answer after debate, the forced answer immediately after reading its peers, before it
 had written any of its revision, already matched its eventual answer 77\% of the time. When an agent
 reconsidered without seeing any peers, the corresponding figure was 15\% (paired difference $+0.63$
-$[0.54, 0.72]$). In debate, the revised answer is usually settled while the agent reads, and the
-reasoning it writes afterward elaborates a decision already made. The order of presentation also
+$[0.54, 0.72]$). This suggests that in debate, at least to some extent, the revised answer is often settled while the agent reads, and the
+reasoning it writes afterward elaborates a decision already made. 
+
+The order of presentation also
 affected the decision. When an agent's two peers gave different answers and the agent adopted one of
 them, it adopted the answer of the peer shown last in 91 of 125 cases in the validation set and 52 of 81
 in the pilot (\cref{fig:commitment}b).
@@ -100,8 +102,8 @@ carried information about correctness, but no more than the outputs already reve
 
 Output signals had a limitation of their own (\cref{fig:confidence}). Stated confidence after debate
 predicted correctness well when pooled over questions (AUROC about 0.8) but much less well within a
-question (0.58--0.69), and the other output signals followed the same pattern. Confidence mostly
-reflected how hard a question was, which does not help choose between two answers to the same
+question (0.58--0.69), and the other output signals followed the same pattern. One explanation for this is that confidence may
+reflect question difficulty, which does not help choose between two answers to the same
 question. A revision gate trained on output features (confidence before and after revising, the number
 of peers holding the old and new answers, and answer probabilities after reading) raised panel accuracy
 by 1.8 points $[0.0, 3.6]$ over accepting every revision; a rule that froze answers given with confidence
@@ -153,7 +155,7 @@ each model also answered the 149 questions on its own. Errors overlapped much le
 than within them (\cref{fig:families}a). When two answers were both wrong, two samples from the same
 model chose the same wrong option 45--64\% of the time, but answers from two different families did so
 only 30--35\% of the time. Correspondingly, replacing one of three Gemma answers with a Qwen answer
-raised plurality-vote accuracy by 4.5 points $[1.0, 8.2]$.
+raised plurality-vote accuracy by 4.5 points $[1.0, 8.2]$, although some of this gain may be due to Qwen being more accurate overall.
 
 \begin{figure}[!htbp]
   \centering
@@ -328,7 +330,7 @@ the development questions, where it reached 0.61 against 0.54 for the baseline.
   \label{fig:probe-robust}
 \end{figure}
 
-\paragraph{Using the signal.} The proposal's design used the probe as a gate, accepting a revision only
+\paragraph{Using the signal.} My original design used the probe as a gate, accepting a revision only
 when its probe score exceeded a fixed threshold chosen on training data. This did not improve the panel:
 with reasoning enabled, the gate accepted 85\% of revisions and changed panel accuracy by less than one
 point (\cref{fig:panel-rules}). A likely reason is that questions differ in difficulty, so the level of

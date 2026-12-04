@@ -2,11 +2,11 @@
 \noindent
 Multi-agent debate, in which several language-model agents answer a question and then revise their
 answers after reading one another's reasoning, has been proposed as a way to improve reasoning.
-Agents can also abandon correct answers in favor of incorrect peers, and methods for deciding which
-revisions to trust typically rely on the model's stated confidence, which is often poorly
-calibrated. This project asked whether a model's internal activations contain information that can
+Issues include that agents can abandon correct answers in favor of incorrect peers, and methods for deciding which
+revisions to trust may rely on the model's stated confidence, which is often poorly
+calibrated. In my independent study, I investigated whether a model's internal activations contain information that can
 guide debate more reliably. I studied debate on the MMLU-Pro benchmark with Gemma-3-12B and with
-Qwen3-8B, the latter with its reasoning mode enabled and disabled. In Gemma-3-12B, linear probes on
+Qwen3-8B (reasoning mode enabled and disabled). In Gemma-3-12B, linear probes on
 activations predicted answer correctness no better than output-based signals, and after debate they
 largely reflected agreement with peers. Analysis of this result showed that answers sampled from one
 model share most of their errors, that debate performs comparably to majority voting, and that agents
