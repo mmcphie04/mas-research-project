@@ -22,19 +22,19 @@ Paper & Timing & Relation to this project \\
 \citet{lin2025confidence}; \citet{eo2025necessary} & prior & Confidence-based control of debate; motivated the use of internal signals instead. \\
 \citet{azaria2023lying}; \citet{burns2023latent} & prior & Activations encode correctness; motivated the probes (\cref{sec:gemma-signals,sec:probes}). \\
 \citet{choi2025debate} & prior & Debate alone does not raise expected correctness; consistent with \cref{sec:voting,sec:revisions}. \\
-\citet{kim2025correlated} & prior & Correlated errors across models; measured here within and across families (\cref{sec:voting,sec:families}). \\
+\citet{kim2025correlated} & prior & Correlated errors across different models; measured here within one model and across families (\cref{sec:voting,sec:families}). \\
 \citet{brown2024monkeys} & prior & Coverage exceeds selection accuracy; motivated the choosing study (\cref{sec:verifiers}). \\
-\citet{zhang2025reasoningknow}; \citet{yuan2026hidden} & prior & Reasoning models encode correctness; motivated the reasoning-model probes (\cref{sec:probes}). \\
-\citet{toshniwal2025genselect} & prior & Format of the chooser used in \cref{sec:verifiers}. \\
+\citet{zhang2025reasoningknow}; \citet{yuan2026hidden} & prior & Correctness is linearly decodable from reasoning states; motivated the reasoning-model probes (\cref{sec:probes}). \\
+\citet{toshniwal2025genselect} & prior & Basis for the chooser format used in \cref{sec:verifiers}. \\
 \midrule
-\citet{bertalanic2026consensus} & prior & Isolated self-correction vs.\ debate among identical agents; similar pattern in \cref{sec:voting}. \\
+\citet{bertalanic2026consensus} & prior & Isolated self-correction matches or exceeds debate among identical agents; similar pattern in \cref{sec:voting}. \\
 \midrule
-\citet{batra2026convinced} & concurrent & Revised answers predictable before justification; similar pattern in \cref{sec:revisions}. \\
-\citet{qian2026change} & concurrent & What debate changes among identical agents; related to \cref{sec:voting,sec:revisions}. \\
+\citet{batra2026convinced} & concurrent & Revised answers often decodable before the justification is written; similar pattern in \cref{sec:revisions}. \\
+\citet{qian2026change} & concurrent & How and when agents' positions change in debate; related to \cref{sec:revisions}. \\
 \citet{zhao2026debatehelps} & concurrent & Proposal vs.\ verification in debate; related to \cref{sec:verifiers}. \\
-\citet{nguyen2026thinkmore} & concurrent & Error correlation for Gemma-3-12B close to the value in \cref{sec:voting}. \\
+\citet{nguyen2026thinkmore} & concurrent & Error correlation for Gemma-3-12B similar to the value in \cref{sec:voting}. \\
 \citet{xu2026order} & concurrent & Order effects in debate; similar pattern in \cref{sec:revisions,sec:reasoning-debate}. \\
-\citet{ni2026silent}; \citet{huang2026believed} & concurrent & Internal positions diverge from stated ones in debate; related to \cref{sec:probes}. \\
+\citet{ni2026silent}; \citet{huang2026believed} & concurrent & What agents represent or privately answer can differ from what they state in discussion; related to \cref{sec:probes}. \\
 \citet{han2026decodability} & concurrent & Decodability of an answer vs.\ the decision to state it; related to \cref{sec:revisions}. \\
 \bottomrule
 \end{tabularx}
@@ -50,25 +50,29 @@ several reasoning paths from one model and takes the most common final answer
 \citep{wang2023selfconsistency}. \citet{choi2025debate} argued that, under natural assumptions,
 debate alone does not increase an agent's expected correctness, so that most of the improvement
 attributed to debate comes from the final vote. Two properties of repeated sampling are central to
-this project. First, the errors of language models are strongly correlated, both across samples
-from one model and across models trained on similar data \citep{kim2025correlated}. Second, the
-share of questions for which some sample is correct (coverage) can grow much faster with the number
-of samples than the accuracy of any method that must select one answer \citep{brown2024monkeys}.
+this project. First, the errors of different language models are strongly correlated, especially
+for models from the same developer or with the same architecture, and for more accurate models
+\citep{kim2025correlated}. Second, the share of questions for which some sample is correct (coverage)
+can grow much faster with the number of samples than the accuracy of common selection methods such as
+majority voting and reward models \citep{brown2024monkeys}.
 
-\citet{bertalanic2026consensus} found that isolated self-correction outperformed unguided debate among
-identical agents. Among concurrent papers, \citet{qian2026change} analyzed what debate changes in an
-agent's answers, \citet{zhao2026debatehelps} distinguished debate's role in proposing new candidate
+\citet{bertalanic2026consensus} found that isolated self-correction matched or exceeded unguided
+debate among identical agents. Among concurrent papers, \citet{qian2026change} analyzed how and when
+agents' positions change during debate on opinion questions, in committees of the same and of different
+model families; \citet{zhao2026debatehelps} distinguished debate's role in proposing new candidate
 answers from its role in verifying existing ones, and \citet{nguyen2026thinkmore} modeled the
-trade-off between additional reasoning and reading shared context, reporting a correlation of errors
-for Gemma-3-12B close to the one I measured.
+trade-off between additional reasoning and reading shared context, reporting an error correlation of
+0.63--0.65 for Gemma-3-12B on MMLU-Pro, similar to the one I measured with a different estimator.
 
 \subsection{Conformity and revision dynamics}
 
 When an agent revises its answer after reading its peers, the change may reflect persuasion by a
 better argument or simple conformity. \citet{batra2026convinced} traced how answers change in
-multi-agent systems and found that the revised answer can usually be predicted before the agent
-writes its justification, a pattern I had observed in Gemma-3-12B and noted in the midterm report.
-\citet{hao2026flips} decomposed convergence in debate into conformity and genuine correction. Two
+multi-agent systems with three open-weight models and found that in debate the revised answer can often
+be read out before the agent writes its justification (for 49--65\% of changed answers, compared with
+13--35\% under self-reflection), a pattern I had observed in Gemma-3-12B and noted in the midterm report.
+\citet{hao2026flips} decomposed stance changes in debate into changes made without peer input,
+adoption of peers' stances, and adoption of peers' reasoning. Two
 concurrent papers bear on the conditions of Study 4: \citet{xu2026order} documented order effects in
 sequential debate, and \citet{mansuri2026dissent} found that discussion gains less when agents withhold
 dissent. \citet{han2026decodability} cautioned that an answer being decodable from a model's states is
@@ -94,11 +98,14 @@ careful baselines and controls are needed \citep{hewitt2019control}. Several stu
 activations encode whether a statement is true \citep{azaria2023lying, burns2023latent,
 marks2023geometry}, and \citet{zhang2025reasoningknow} showed that reasoning models encode whether
 intermediate answers in their reasoning are correct, in a form that a linear probe can read.
-\citet{yuan2026hidden} reported that correctness signals in chain-of-thought reasoning are diagnostic
-but do not by themselves change the model's output. Two concurrent papers studied internal
-representations in multi-agent discussion directly: \citet{ni2026silent} found that agents who yield to the majority still
-represent their original position, and \citet{huang2026believed} measured a related gap between
-what agents represent and what they say.
+\citet{yuan2026hidden} found similar linearly decodable correctness signals in chain-of-thought
+reasoning, but interventions based on those signals did not correct errors (``diagnostic, not causal''),
+and probe-guided best-of-$N$ selection did not outperform majority voting in their setting. Two
+concurrent papers examined the gap between what agents in a discussion hold and what they state.
+\citet{ni2026silent} found, using activations, that agents who yield to a scripted majority still
+represent the premise underlying their original answer. \citet{huang2026believed}, eliciting private
+answers hidden from peers, found that under adversarial pressure agents' private and public answers can
+diverge.
 
 \subsection{Selection and verification}
 

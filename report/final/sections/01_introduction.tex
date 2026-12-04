@@ -7,8 +7,8 @@ way to view debate is as a search over possible solutions: several agents explor
 of reasoning, whereas a single model follows only one. Debate also introduces new failure modes.
 Agents may conform to their peers, abandoning a correct answer after reading a confident but
 incorrect argument, and a group may converge on a shared error rather than correct it. Existing
-mitigations, such as debating only when the agents disagree or weighting agents by their expressed
-confidence, depend on the model's own account of its uncertainty \citep{eo2025necessary,
+mitigations, such as triggering debate only when an agent's initial confidence is low or having agents
+share calibrated confidence with their peers, depend on the model's own account of its uncertainty \citep{eo2025necessary,
 lin2025confidence}, which is often poorly calibrated \citep{xiong2024uncertainty}. At the same time,
 work on the internal representations of language models suggests that their activations encode
 information about whether a statement or answer is correct, sometimes more reliably than their

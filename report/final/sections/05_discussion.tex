@@ -35,18 +35,27 @@ rounds of debate among identical agents.
 \subsection{Relation to recent work}
 
 Several findings of this project have parallels in recent work, much of it posted while the project was
-under way. The
-observation that revised answers can be read from the model before the agent writes its justification
-was reported across three other open-weight models by \citet{batra2026convinced}. The near-equivalence
-of debate and voting among identical agents is consistent with the argument of \citet{choi2025debate} and
-the comparisons of \citet{bertalanic2026consensus} and \citet{qian2026change}. The strong correlation of
-errors within a model and the weaker correlation across families agree with \citet{kim2025correlated},
-and \citet{nguyen2026thinkmore} reported a correlation for Gemma-3-12B close to the intra-class
-correlation of 0.70 measured here. Order effects in debate were documented by \citet{xu2026order}. On the
-internal side, \citet{zhang2025reasoningknow} and \citet{yuan2026hidden} found that reasoning models
-encode the correctness of their answers in a linearly readable form, and \citet{ni2026silent} and
-\citet{huang2026believed} found that agents in discussion can represent positions that differ from what
-they state.
+under way. \citet{batra2026convinced} reported that revised answers can often be read from the model
+before the agent writes its justification, for three open-weight models including Llama-3.1-8B, with
+somewhat lower rates than the 77\% found here for Gemma-3-12B. The near-equivalence of debate and voting
+among identical agents is consistent with the argument of \citet{choi2025debate} and with the finding of
+\citet{bertalanic2026consensus} that isolated self-correction matches or exceeds debate. The weaker
+correlation of errors across families is consistent with \citet{kim2025correlated}, who found errors to
+be more correlated among models from the same developer or with the same architecture, and
+\citet{nguyen2026thinkmore} reported an error correlation of 0.63--0.65 for Gemma-3-12B on MMLU-Pro,
+similar to the intra-class correlation of 0.70 $[0.64, 0.76]$ measured here. Order effects in debate were
+documented by \citet{xu2026order}. On the internal side, \citet{zhang2025reasoningknow} found that
+reasoning models encode the correctness of intermediate answers in a linearly readable form, and
+\citet{yuan2026hidden} found similar signals in chain-of-thought models. \citet{ni2026silent} found that
+agents who yield to a majority still represent the premise of their original answer, and
+\citet{huang2026believed} found that agents' private and public answers can diverge.
+
+One finding of \citet{yuan2026hidden} differs from mine: in their setting, using a correctness probe to
+select among best-of-$N$ samples did not outperform majority voting. The setting here differs in several
+ways that may matter: the candidates are the revised answers of a debate panel on disputed questions,
+where the vote is weak (40\%), and the probe reads the model after a full reasoning trace and a written
+rationale. Whether probe-guided selection helps more after debate than among independent samples is an
+open question that the present data cannot settle.
 
 This project adds three observations to that picture. The first is the contrast between two modes of the
 same model: with reasoning disabled, the information in the activations beyond the outputs was social,
