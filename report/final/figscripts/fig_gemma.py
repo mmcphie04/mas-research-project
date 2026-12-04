@@ -157,7 +157,7 @@ def commitment_order():
     rows = [r for r in load_csv("curves.csv")
             if r["pool"] == "pooled" and r["metric"] == "is_eventual" and r["variant"] == "standard"]
     gap = load("curves_analysis.json")["paired_debate_minus_self_changed_is_eventual"]["0.0"]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDE, 2.9), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.38})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDE, 2.5), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.38})
     for cond in ("debate", "self_reconsider"):
         for sub in ("changed", "unchanged"):
             rs = sorted((r for r in rows if r["condition"] == cond and r["subset"] == sub), key=lambda r: float(r["fraction"]))

@@ -70,9 +70,9 @@ affected the decision. When an agent's two peers gave different answers and the 
 them, it adopted the answer of the peer shown last in 91 of 125 cases in the validation set and 52 of 81
 in the pilot (\cref{fig:commitment}b).
 
-\begin{figure}[!htbp]
+\begin{figure}[!tbp]
   \centering
-  \includegraphics[width=\linewidth]{fig_commitment_order}
+  \includegraphics[width=0.92\linewidth]{fig_commitment_order}
   \caption{Debating agents decide while reading (Study 1, Gemma-3-12B, pilot and validation questions).
   (a) Each revision is cut after a given share of its tokens and the model is asked for its answer
   (forced-answer readout); the y-axis is the share of revisions whose forced answer already equals the
@@ -292,10 +292,14 @@ activations must carry information beyond agreement with peers to be useful.
 \subsection{Activations of a reasoning model}
 \label{sec:probes}
 
-For the probe analysis, I used 8,148 revised answers on 887 questions with reasoning enabled and 11,001 on 1,259
-questions with reasoning disabled, with positive controls, within-question evaluation, a baseline that
-includes agreement with peers, and probe selection within cross-validation
-(\cref{sec:methods-probes,sec:methods-eval}).
+For the probe analysis, I used 8,148 revised answers on 887 questions with reasoning enabled and 11,001
+on 1,259 questions with reasoning disabled, with positive controls, within-question evaluation, a baseline
+that includes agreement with peers, and probe selection within cross-validation
+(\cref{sec:methods-probes,sec:methods-eval}). These rows pool all four conditions of Study 4, and because
+reconsideration was run on additional panels, it supplies most of them (about 4,600 of the 8,148 answers with
+reasoning enabled). The within-question AUROC therefore pairs correct and incorrect answers to the same
+question regardless of condition. The panel-level rules below, in contrast, are evaluated only on the
+debate panels, using probe scores for questions that were held out of the probe's training fold.
 
 \paragraph{The signal.} With reasoning enabled, probes on activations at the end of the response ranked
 correct above incorrect answers to the same question with a within-question AUROC of 0.640
@@ -364,9 +368,15 @@ $[2.2, 8.6]$ (\cref{fig:panel-rules}). The same rule driven by the output-plus-p
 by stated confidence had no effect (40.1\%). The second rule gained 3.0 points $[0.1, 5.9]$. Across all
 four conditions of Study 4 (2,718 panels), the first rule gained 3.4 points $[1.5, 5.5]$. With reasoning
 disabled, where the probe carried little information beyond the outputs, the gain was 2.3 points
-$[-0.5, +5.2]$. These rules were designed after the fixed-threshold gate, and I compared about a dozen
-combinations of rule, probe target and mode; the gain of the first rule remains clearly above zero after
-accounting for that number of comparisons. The correct answer appeared somewhere in these panels 69\% of
+$[-0.5, +5.2]$. These rules were designed after the fixed-threshold gate, and I evaluated 12
+combinations of rule (three), probe target (two) and mode (two) on the debate panels. With a Bonferroni
+correction for those 12 comparisons, the first rule's gain over the plurality of revised answers has an
+adjusted 95\% interval of $[0.6, 10.1]$ points and an adjusted $p = 0.014$, and across all four conditions
+$[0.5, 6.4]$.\footnote{Adjusted intervals and $p$-values use a normal approximation to the question
+bootstrap: the standard error is taken from the width of the bootstrap interval, and the interval uses
+the two-sided critical value for $\alpha = 0.05/12$.} The smaller comparisons do not survive the same
+correction: the first rule's advantage over its output-based version (adjusted interval
+$[-1.5, +9.6]$) and the second rule's gain ($[-1.2, +7.2]$). The correct answer appeared somewhere in these panels 69\% of
 the time, so the first rule closed about a fifth of the gap between the vote and that ceiling.
 
 \begin{figure}[!htbp]

@@ -140,13 +140,7 @@ generation and readout call.
 \subsection{Studies}
 \label{sec:studies}
 
-\Cref{tab:studies} summarizes the four studies. In Study 1, I tested the original research question with
-Gemma-3-12B and compared debate with independent voting. In Study 2, I tested other models as judges of
-Gemma's revisions and measured error overlap across model families. In Study 3, I tested a reasoning
-model as a verifier that chooses among candidate answers. In Study 4, I ran debates among Qwen3-8B agents with
-reasoning enabled and disabled and recorded their activations.
-
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \small
 \caption{The four studies. ``Held-out'' questions were scored once, after the analysis had been
@@ -172,6 +166,15 @@ about 100 panels per mode for development; 1,259 (Qwen) and 887 (Qwen-think) hel
 \end{tabularx}
 \end{table}
 
+
+\Cref{tab:studies} summarizes the four studies. In Study 1, I tested the original research question with
+Gemma-3-12B and compared debate with independent voting. In Study 2, I tested other models as judges of
+Gemma's revisions and measured error overlap across model families. In Study 3, I tested a reasoning
+model as a verifier that chooses among candidate answers. In Study 4, I ran debates among Qwen3-8B agents with
+reasoning enabled and disabled and recorded their activations.
+
+
+
 In Study 3, each model first answered every question ten times (eight times for Qwen-think), forming
 a bank of answers. A \emph{chooser} reads a pool of candidates drawn from the bank and selects one,
 adapting the format of \citet{toshniwal2025genselect}: one rationale per distinct answer, in random
@@ -182,6 +185,12 @@ plurality vote of the same pool, and the chooser model voting over its own answe
 measured GPU time. The arms differ in which model chooses and which answers it chooses among
 (\cref{app:glossary}).
 
-In Study 4, panels were formed from the first three bank answers of each mode, and only
-\emph{disputed} panels, in which all three answers were parsed and not all equal, were debated. The
-pilot on development questions set the number of panels for the held-out run.
+In Study 4, panels of three agents were formed from triples of each question's bank answers in each
+mode, so a question could contribute more than one panel, and only \emph{disputed} panels, in which all
+three answers were parsed and not all equal, were used. The pilot on development questions set the number
+of panels for the held-out run. All four conditions were run on the same first 440 (Qwen) and 393
+(Qwen-think) disputed panels of a fixed random order, and all comparisons between conditions use these
+shared panels. Because agents reconsidering alone change their answer much less often, the reconsideration
+condition was also run on the following panels of the same order (2,353 and 1,539 panels in total,
+covering 1,259 and 887 questions), to observe enough revisions; these additional panels enter only the
+per-condition estimates for reconsideration and the probe analysis.
